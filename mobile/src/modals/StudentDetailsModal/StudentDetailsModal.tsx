@@ -3,9 +3,11 @@ import {
   View,
   Text,
   StyleSheet,
+  ScrollView,
   TouchableOpacity,
   Alert,
-  ScrollView,
+  KeyboardAvoidingView,
+  Platform,
 } from "react-native";
 
 import { deleteStudent, Student } from "../../api/students";
@@ -77,83 +79,94 @@ export default function StudentDetailsModal({
       statusBarTranslucent
     >
       <View style={styles.overlay}>
-        <View style={styles.modal}>
-          <ScrollView
-            showsVerticalScrollIndicator={false}
-            keyboardShouldPersistTaps="handled"
-            keyboardDismissMode="on-drag"
-          >
-            <Text style={styles.title}>تفاصيل الطالب</Text>
+        <KeyboardAvoidingView
+          behavior={Platform.OS === "ios" ? "padding" : "height"}
+          style={styles.keyboardContainer}
+        >
+          <View style={styles.modal}>
+            <ScrollView
+              showsVerticalScrollIndicator={false}
+              keyboardShouldPersistTaps="handled"
+              keyboardDismissMode="on-drag"
+              contentContainerStyle={{
+                paddingBottom: 40,
+              }}
+            >
+              <Text style={styles.title}>تفاصيل الطالب</Text>
 
-            <View style={styles.section}>
-              <Text style={styles.label}>الاسم</Text>
-
-              <Text style={styles.value}>
-                {student.first_name} {student.last_name}
-              </Text>
-            </View>
-
-            {student.contact_info && (
               <View style={styles.section}>
-                <Text style={styles.label}>التواصل</Text>
+                <Text style={styles.label}>الاسم</Text>
 
-                <Text style={styles.value}>{student.contact_info}</Text>
+                <Text style={styles.value}>
+                  {student.first_name} {student.last_name}
+                </Text>
               </View>
-            )}
 
-            {student.location && (
+              {student.contact_info && (
+                <View style={styles.section}>
+                  <Text style={styles.label}>التواصل</Text>
+
+                  <Text style={styles.value}>{student.contact_info}</Text>
+                </View>
+              )}
+
+              {student.location && (
+                <View style={styles.section}>
+                  <Text style={styles.label}>الموقع</Text>
+
+                  <Text style={styles.value}>{student.location}</Text>
+                </View>
+              )}
+
+              {student.nationality && (
+                <View style={styles.section}>
+                  <Text style={styles.label}>الجنسية</Text>
+
+                  <Text style={styles.value}>{student.nationality}</Text>
+                </View>
+              )}
+
               <View style={styles.section}>
-                <Text style={styles.label}>الموقع</Text>
+                <Text style={styles.label}>المبلغ الكلي</Text>
 
-                <Text style={styles.value}>{student.location}</Text>
-              </View>
-            )}
-
-            {student.nationality && (
-              <View style={styles.section}>
-                <Text style={styles.label}>الجنسية</Text>
-
-                <Text style={styles.value}>{student.nationality}</Text>
-              </View>
-            )}
-
-            <View style={styles.section}>
-              <Text style={styles.label}>المبلغ الكلي</Text>
-
-              <Text style={styles.value}>{student.total_amount}$</Text>
-            </View>
-
-            {student.lessons_per_week && (
-              <View style={styles.section}>
-                <Text style={styles.label}>الدروس أسبوعياً</Text>
-
-                <Text style={styles.value}>{student.lessons_per_week}</Text>
-              </View>
-            )}
-
-            {student.notes && (
-              <View style={styles.section}>
-                <Text style={styles.label}>ملاحظات</Text>
-
-                <Text style={styles.value}>{student.notes}</Text>
-              </View>
-            )}
-
-            <View style={styles.buttons}>
-              <TouchableOpacity style={styles.closeButton} onPress={onClose}>
-                <Text style={styles.closeText}>إغلاق</Text>
-              </TouchableOpacity>
-
-              <View style={{ flex: 1 }}>
-                <AppButton title="تعديل" onPress={() => setEditVisible(true)} />
+                <Text style={styles.value}>{student.total_amount}$</Text>
               </View>
 
-              <View style={{ flex: 1 }}>
-                <AppButton title="حذف" onPress={handleDelete} />
+              {student.lessons_per_week && (
+                <View style={styles.section}>
+                  <Text style={styles.label}>الدروس أسبوعياً</Text>
+
+                  <Text style={styles.value}>{student.lessons_per_week}</Text>
+                </View>
+              )}
+
+              {student.notes && (
+                <View style={styles.section}>
+                  <Text style={styles.label}>ملاحظات</Text>
+
+                  <Text style={styles.value}>{student.notes}</Text>
+                </View>
+              )}
+
+              <View style={styles.buttons}>
+                <TouchableOpacity style={styles.closeButton} onPress={onClose}>
+                  <Text style={styles.closeText}>إغلاق</Text>
+                </TouchableOpacity>
+
+                <View style={{ flex: 1 }}>
+                  <AppButton
+                    title="تعديل"
+                    onPress={() => setEditVisible(true)}
+                  />
+                </View>
+
+                <View style={{ flex: 1 }}>
+                  <AppButton title="حذف" onPress={handleDelete} />
+                </View>
               </View>
-            </View>
-          </ScrollView>
-        </View>
+            </ScrollView>
+          </View>
+        </KeyboardAvoidingView>
       </View>
       <EditStudentModal
         visible={editVisible}
@@ -235,5 +248,8 @@ const styles = StyleSheet.create({
   closeText: {
     color: colors.textPrimary,
     fontWeight: typography.fontWeight.medium,
+  },
+  keyboardContainer: {
+    width: "100%",
   },
 });
