@@ -90,7 +90,7 @@ const styles = StyleSheet.create({
   },
 
   amount: {
-    color: colors.midDark,
+    color: colors.primaryDark,
     fontWeight: typography.fontWeight.semiBold,
   },
 });

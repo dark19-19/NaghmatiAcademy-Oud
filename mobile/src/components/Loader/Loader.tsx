@@ -11,7 +11,7 @@ export default function Loader() {
     <View style={styles.container}>
       <ActivityIndicator
         size="large"
-        color={colors.midDark}
+        color={colors.primaryDark}
       />
     </View>
   );

@@ -1,56 +1,35 @@
 export const colors = {
-  // Main Palette
+  // Base
   white: '#FFFFFF',
-  offWhite: '#F5EFE6',
+  offWhite: '#F4F7FB',
 
-  midLight: '#A67C52',
-  midDark: '#7A4B2C',
-  darkEnd: '#1A0D08',
+  // Primary Blues
+  primaryLight: '#6FA9E6',
+  primary: '#3B82C4',
+  primaryDark: '#1E5F92',
 
-  // Text Colors
-  textPrimary: '#1A0D08',
-  textSecondary: '#7A4B2C',
-  textMuted: '#A67C52',
+  // Deep Background Accent
+  darkEnd: '#0F172A',
 
-  // Backgrounds
-  background: '#FFFFFF',
-  backgroundSecondary: '#F5EFE6',
+  // Text
+  textPrimary: '#102033',
+  textSecondary: '#526172',
+  textMuted: '#7B8A9A',
 
   // Borders
-  border: '#E6D7C6',
-  borderDark: '#C9AE8F',
+  border: '#D7E2EE',
+  borderDark: '#B8C7D6',
 
   // Success
-  successBackground: '#EEF5E8',
-  successBorder: '#6B8E4E',
-  successText: '#2D1A11',
-  successIcon: '#4A6B2F',
+  successBackground: '#EEF8F1',
+  successBorder: '#5FA777',
+  successText: '#1D3A28',
 
   // Error
-  errorBackground: '#FDF0EF',
-  errorBorder: '#BC6F6A',
-  errorText: '#3E2723',
-  errorIcon: '#9E4E48',
-
-  // Status
-  warning: '#D4A373',
-  info: '#7A4B2C',
-
-  // Buttons
-  primaryButton: '#7A4B2C',
-  primaryButtonText: '#FFFFFF',
-
-  secondaryButton: '#F5EFE6',
-  secondaryButtonText: '#1A0D08',
-
-  // Cards
-  card: '#FFFFFF',
-  cardSecondary: '#F5EFE6',
+  errorBackground: '#FDF1F0',
+  errorBorder: '#C06B63',
+  errorText: '#412220',
 
   // Overlay
-  overlay: 'rgba(26, 13, 8, 0.4)',
-
-  // Disabled
-  disabled: '#D8CBBE',
-  disabledText: '#9B8A7A',
+  overlay: 'rgba(15, 23, 42, 0.4)',
 };

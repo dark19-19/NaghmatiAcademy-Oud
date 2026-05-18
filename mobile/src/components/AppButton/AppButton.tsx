@@ -32,7 +32,7 @@ export default function AppButton({
 
 const styles = StyleSheet.create({
   button: {
-    backgroundColor: colors.midDark,
+    backgroundColor: colors.primaryDark,
     paddingVertical: spacing.md,
     borderRadius: radius.md,
     alignItems: 'center',
