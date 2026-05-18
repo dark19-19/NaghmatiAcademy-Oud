@@ -2,11 +2,11 @@ import dotenv from 'dotenv';
 
 import app from './app';
 
-import { initializeDatabase } from './database/init';
+import { runMigrations } from './database/migrationRunner';
 
 dotenv.config();
 
-initializeDatabase();
+runMigrations();
 
 const PORT = process.env.PORT || 5000;
 
