@@ -6,8 +6,6 @@ import {
   ScrollView,
   TouchableOpacity,
   Alert,
-  KeyboardAvoidingView,
-  Platform,
 } from "react-native";
 
 import { deleteStudent, Student } from "../../api/students";
@@ -79,18 +77,11 @@ export default function StudentDetailsModal({
       statusBarTranslucent
     >
       <View style={styles.overlay}>
-        <KeyboardAvoidingView
-          behavior={Platform.OS === "ios" ? "padding" : "height"}
-          style={styles.keyboardContainer}
-        >
           <View style={styles.modal}>
             <ScrollView
               showsVerticalScrollIndicator={false}
               keyboardShouldPersistTaps="handled"
               keyboardDismissMode="on-drag"
-              contentContainerStyle={{
-                paddingBottom: 40,
-              }}
             >
               <Text style={styles.title}>تفاصيل الطالب</Text>
 
@@ -166,7 +157,6 @@ export default function StudentDetailsModal({
               </View>
             </ScrollView>
           </View>
-        </KeyboardAvoidingView>
       </View>
       <EditStudentModal
         visible={editVisible}
@@ -248,8 +238,5 @@ const styles = StyleSheet.create({
   closeText: {
     color: colors.textPrimary,
     fontWeight: typography.fontWeight.medium,
-  },
-  keyboardContainer: {
-    width: "100%",
   },
 });

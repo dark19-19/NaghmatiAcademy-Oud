@@ -78,6 +78,8 @@ export default function StudentsScreen() {
           <FlatList
             data={students}
             keyExtractor={(item) => item.id.toString()}
+            numColumns={2}
+            columnWrapperStyle={styles.row}
             renderItem={({ item }) => (
               <StudentCard
                 student={item}
@@ -161,4 +163,8 @@ const styles = StyleSheet.create({
     fontSize: 30,
     fontWeight: typography.fontWeight.bold,
   },
+  row: {
+  justifyContent: 'space-between',
+  gap: spacing.md,
+},
 });

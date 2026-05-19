@@ -1,20 +1,18 @@
 import {
-  View,
+  TouchableOpacity,
   Text,
   StyleSheet,
-  Pressable,
+  View,
 } from 'react-native';
-
-import AppCard from '../../../components/AppCard/AppCard';
 
 import { colors } from '../../../theme/colors';
 import { spacing } from '../../../theme/spacing';
+import { radius } from '../../../theme/radius';
 import { typography } from '../../../theme/typography';
 
-import { Student } from '../../../api/students';
-
 interface Props {
-  student: Student;
+  student: any;
+
   onPress: () => void;
 }
 
@@ -22,75 +20,65 @@ export default function StudentCard({
   student,
   onPress,
 }: Props) {
-  const remaining =
-    student.total_amount;
-
   return (
-    <Pressable
+    <TouchableOpacity
+      activeOpacity={0.9}
+      style={styles.card}
       onPress={onPress}
-      style={({ pressed }) => [
-        {
-          opacity: pressed ? 0.9 : 1,
-        },
-      ]}
     >
-      <AppCard>
-        <View style={styles.header}>
-          <Text style={styles.name}>
-            {student.first_name}{' '}
-            {student.last_name}
-          </Text>
-        </View>
+      <Text style={styles.id}>
+        #{student.id}
+      </Text>
 
-        {student.contact_info && (
-          <Text style={styles.info}>
-            {student.contact_info}
-          </Text>
-        )}
-
-        {student.location && (
-          <Text style={styles.info}>
-            {student.location}
-          </Text>
-        )}
-
-        <View style={styles.footer}>
-          <Text style={styles.amount}>
-            المتبقي: {remaining}$
-          </Text>
-        </View>
-      </AppCard>
-    </Pressable>
+      <Text style={styles.name}>
+        {student.first_name}{' '}
+        {student.last_name}
+      </Text>
+    </TouchableOpacity>
   );
 }
 
 const styles = StyleSheet.create({
-  header: {
+  card: {
+    flex: 1,
+
+    backgroundColor: colors.white,
+
+    borderRadius: radius.lg,
+
+    padding: spacing.lg,
+
+    marginBottom: spacing.md,
+
+    minHeight: 110,
+
+    justifyContent: 'center',
+
+    borderWidth: 1,
+    borderColor: colors.border,
+
+    elevation: 2,
+  },
+
+  id: {
+    color: colors.primary,
+
+    fontWeight: typography.fontWeight.bold,
+
+    fontSize: typography.fontSize.lg,
+
+    textAlign: 'right',
+
     marginBottom: spacing.sm,
   },
 
   name: {
-    fontSize: typography.fontSize.lg,
-    fontWeight: typography.fontWeight.bold,
     color: colors.textPrimary,
+
+    fontWeight: typography.fontWeight.medium,
+
+    fontSize: typography.fontSize.md,
+
     textAlign: 'right',
-  },
-
-  info: {
-    color: colors.textSecondary,
-    marginBottom: spacing.xs,
-    textAlign: 'right',
-  },
-
-  footer: {
-    marginTop: spacing.md,
-    flexDirection: 'row-reverse',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-  },
-
-  amount: {
-    color: colors.primaryDark,
-    fontWeight: typography.fontWeight.semiBold,
   },
 });
