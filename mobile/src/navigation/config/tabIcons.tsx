@@ -17,11 +17,15 @@ export function getTabBarIcon(
       break;
 
     case 'الدروس':
-      iconName = 'book';
+      iconName = 'school';
+      break;
+
+      case 'المدفوعات':
+      iconName = 'wallet';
       break;
 
     default:
-      iconName = 'ellipse';
+      iconName = 'settings';
   }
 
   return (
