@@ -8,24 +8,21 @@ import {
   Alert,
   KeyboardAvoidingView,
   Platform,
-} from 'react-native';
+} from "react-native";
 
-import {
-  useEffect,
-  useState,
-} from 'react';
+import { useEffect, useState } from "react";
 
-import AppInput from '../../components/AppInput/AppInput';
-import AppButton from '../../components/AppButton/AppButton';
+import AppInput from "../../components/AppInput/AppInput";
+import AppButton from "../../components/AppButton/AppButton";
 
-import { getStudents } from '../../api/students';
-import { createLesson } from '../../api/lessons';
+import { getStudents } from "../../api/students";
+import { createLesson } from "../../api/lessons";
 
-import { colors } from '../../theme/colors';
-import { spacing } from '../../theme/spacing';
-import { radius } from '../../theme/radius';
-import { typography } from '../../theme/typography';
-import DateTimePicker from '@react-native-community/datetimepicker';
+import { colors } from "../../theme/colors";
+import { spacing } from "../../theme/spacing";
+import { radius } from "../../theme/radius";
+import { typography } from "../../theme/typography";
+import DateTimePicker from "@react-native-community/datetimepicker";
 
 interface Props {
   visible: boolean;
@@ -35,61 +32,44 @@ interface Props {
   onCreated: () => void;
 }
 
-export default function AddLessonModal({
-  visible,
-  onClose,
-  onCreated,
-}: Props) {
+export default function AddLessonModal({ visible, onClose, onCreated }: Props) {
   const [students, setStudents] = useState<any[]>([]);
 
-const [selectedDate, setSelectedDate] =
-  useState(new Date());
+  const [selectedDate, setSelectedDate] = useState(new Date());
 
-const [showDatePicker, setShowDatePicker] =
-  useState(false);
+  const [showDatePicker, setShowDatePicker] = useState(false);
 
-const [showTimePicker, setShowTimePicker] =
-  useState(false);
+  const [showTimePicker, setShowTimePicker] = useState(false);
 
-  const [duration, setDuration] =
-    useState('');
+  const [duration, setDuration] = useState("");
 
-    const [search, setSearch] =
-  useState('');
+  const [search, setSearch] = useState("");
 
+  const [selectedStudent, setSelectedStudent] = useState<any | null>(null);
 
-const [selectedStudent, setSelectedStudent] =
-  useState<any | null>(null);
+  const [notes, setNotes] = useState("");
 
-  const [notes, setNotes] =
-    useState('');
-
-  const [loading, setLoading] =
-    useState(false);
+  const [loading, setLoading] = useState(false);
 
   useEffect(() => {
     loadStudents();
   }, []);
 
-const filteredStudents =
-  search.trim().length > 0
-    ? students.filter((student) => {
-        const fullName =
-          `${student.first_name || ''} ${student.last_name || ''}`.toLowerCase();
+  const filteredStudents =
+    search.trim().length > 0
+      ? students.filter((student) => {
+          const fullName =
+            `${student.first_name || ""} ${student.last_name || ""}`.toLowerCase();
 
-        return fullName.includes(
-          search.toLowerCase()
-        );
-      })
-    : [];
+          return fullName.includes(search.toLowerCase());
+        })
+      : [];
 
-const formattedDate =
-  selectedDate.toLocaleDateString('ar');
+  const formattedDate = selectedDate.toLocaleDateString("ar");
 
-const formattedTime =
-  selectedDate.toLocaleTimeString('ar', {
-    hour: '2-digit',
-    minute: '2-digit',
+  const formattedTime = selectedDate.toLocaleTimeString("ar", {
+    hour: "2-digit",
+    minute: "2-digit",
   });
 
   async function loadStudents() {
@@ -104,14 +84,8 @@ const formattedTime =
 
   async function handleSubmit() {
     try {
-      if (
-        !selectedStudent ||
-        !duration
-      ) {
-        Alert.alert(
-          'خطأ',
-          'يرجى تعبئة جميع الحقول المطلوبة'
-        );
+      if (!selectedStudent || !duration) {
+        Alert.alert("خطأ", "يرجى تعبئة جميع الحقول المطلوبة");
 
         return;
       }
@@ -128,10 +102,7 @@ const formattedTime =
         notes,
       });
 
-      Alert.alert(
-        'نجاح',
-        'تم إنشاء الدرس بنجاح'
-      );
+      Alert.alert("نجاح", "تم إنشاء الدرس بنجاح");
 
       onCreated();
 
@@ -141,10 +112,7 @@ const formattedTime =
     } catch (err: any) {
       console.log(err);
 
-      Alert.alert(
-        'خطأ',
-        'فشل إنشاء الدرس'
-      );
+      Alert.alert("خطأ", "فشل إنشاء الدرس");
     } finally {
       setLoading(false);
     }
@@ -153,9 +121,9 @@ const formattedTime =
   function resetForm() {
     setSelectedStudent(null);
     setSelectedDate(new Date());
-    setSearch('');
-    setDuration('');
-    setNotes('');
+    setSearch("");
+    setDuration("");
+    setNotes("");
   }
 
   return (
@@ -167,81 +135,64 @@ const formattedTime =
       statusBarTranslucent
     >
       <View style={styles.overlay}>
+        <KeyboardAvoidingView
+          behavior={Platform.OS === "ios" ? "position" : "padding"}
+          keyboardVerticalOffset={5}
+        >
           <View style={styles.modal}>
             <ScrollView
-              showsVerticalScrollIndicator={
-                false
-              }
+              showsVerticalScrollIndicator={false}
               keyboardShouldPersistTaps="handled"
               keyboardDismissMode="on-drag"
             >
-              <Text style={styles.title}>
-                إضافة درس
-              </Text>
+              <Text style={styles.title}>إضافة درس</Text>
 
               <AppInput
-  label="البحث عن الطالب *"
-  value={search}
-  onChangeText={setSearch}
-  placeholder="ابحث بالاسم"
-/>
+                label="البحث عن الطالب *"
+                value={search}
+                onChangeText={setSearch}
+                placeholder="ابحث بالاسم"
+              />
 
-<View style={styles.studentsContainer}>
-  {filteredStudents.map((student) => {
-    const isSelected =
-      selectedStudent?.id === student.id;
+              <View style={styles.studentsContainer}>
+                {filteredStudents.map((student) => {
+                  const isSelected = selectedStudent?.id === student.id;
 
-    return (
-      <TouchableOpacity
-        key={student.id}
-        style={[
-          styles.studentItem,
+                  return (
+                    <TouchableOpacity
+                      key={student.id}
+                      style={[
+                        styles.studentItem,
 
-          isSelected &&
-            styles.selectedStudent,
-        ]}
-        onPress={() =>
-          setSelectedStudent(student)
-        }
-      >
-        <Text style={styles.studentName}>
-          #{student.id} - {student.first_name}{' '}
-          {student.last_name}
-        </Text>
-      </TouchableOpacity>
-    );
-  })}
-</View>
+                        isSelected && styles.selectedStudent,
+                      ]}
+                      onPress={() => setSelectedStudent(student)}
+                    >
+                      <Text style={styles.studentName}>
+                        #{student.id} - {student.first_name} {student.last_name}
+                      </Text>
+                    </TouchableOpacity>
+                  );
+                })}
+              </View>
 
-              <Text style={styles.sectionLabel}>
-  تاريخ الدرس *
-</Text>
+              <Text style={styles.sectionLabel}>تاريخ الدرس *</Text>
 
-<TouchableOpacity
-  style={styles.dateButton}
-  onPress={() =>
-    setShowDatePicker(true)
-  }
->
-  <Text style={styles.dateText}>
-    {formattedDate}
-  </Text>
-</TouchableOpacity>
+              <TouchableOpacity
+                style={styles.dateButton}
+                onPress={() => setShowDatePicker(true)}
+              >
+                <Text style={styles.dateText}>{formattedDate}</Text>
+              </TouchableOpacity>
 
-<Text style={styles.sectionLabel}>
-  وقت الدرس *
-</Text>
+              <Text style={styles.sectionLabel}>وقت الدرس *</Text>
 
-<TouchableOpacity
-  style={styles.dateButton}
-  onPress={() =>
-    setShowTimePicker(true)
-  }
->
-  <Text style={styles.dateText}>
-    {formattedTime}
-  </Text>
-</TouchableOpacity>
+              <TouchableOpacity
+                style={styles.dateButton}
+                onPress={() => setShowTimePicker(true)}
+              >
+                <Text style={styles.dateText}>{formattedTime}</Text>
+              </TouchableOpacity>
 
               <AppInput
                 label="مدة الدرس بالدقائق *"
@@ -258,78 +209,64 @@ const formattedTime =
               />
 
               <View style={styles.buttons}>
-                <TouchableOpacity
-                  style={styles.cancelButton}
-                  onPress={onClose}
-                >
-                  <Text style={styles.cancelText}>
-                    إلغاء
-                  </Text>
+                <TouchableOpacity style={styles.cancelButton} onPress={onClose}>
+                  <Text style={styles.cancelText}>إلغاء</Text>
                 </TouchableOpacity>
 
                 <View style={{ flex: 1 }}>
                   <AppButton
-                    title={
-                      loading
-                        ? 'جاري الحفظ...'
-                        : 'حفظ'
-                    }
+                    title={loading ? "جاري الحفظ..." : "حفظ"}
                     onPress={handleSubmit}
                   />
                 </View>
               </View>
             </ScrollView>
           </View>
+        </KeyboardAvoidingView>
       </View>
       {showDatePicker && (
-  <DateTimePicker
-    value={selectedDate}
-    mode="date"
-    display="default"
-    onChange={(event, date) => {
-      setShowDatePicker(false);
+        <DateTimePicker
+          value={selectedDate}
+          mode="date"
+          display="default"
+          onChange={(event, date) => {
+            setShowDatePicker(false);
 
-      if (date) {
-        const updated =
-          new Date(selectedDate);
+            if (date) {
+              const updated = new Date(selectedDate);
 
-        updated.setFullYear(
-          date.getFullYear(),
-          date.getMonth(),
-          date.getDate()
-        );
+              updated.setFullYear(
+                date.getFullYear(),
+                date.getMonth(),
+                date.getDate(),
+              );
 
-        setSelectedDate(updated);
-      }
-    }}
-  />
-)}
+              setSelectedDate(updated);
+            }
+          }}
+        />
+      )}
 
-{showTimePicker && (
-  <DateTimePicker
-    value={selectedDate}
-    mode="time"
-    display="default"
-    onChange={(event, date) => {
-      setShowTimePicker(false);
+      {showTimePicker && (
+        <DateTimePicker
+          value={selectedDate}
+          mode="time"
+          display="default"
+          onChange={(event, date) => {
+            setShowTimePicker(false);
 
-      if (date) {
-        const updated =
-          new Date(selectedDate);
+            if (date) {
+              const updated = new Date(selectedDate);
 
-        updated.setHours(
-          date.getHours()
-        );
+              updated.setHours(date.getHours());
 
-        updated.setMinutes(
-          date.getMinutes()
-        );
+              updated.setMinutes(date.getMinutes());
 
-        setSelectedDate(updated);
-      }
-    }}
-  />
-)}
+              setSelectedDate(updated);
+            }
+          }}
+        />
+      )}
     </Modal>
   );
 }
@@ -338,7 +275,7 @@ const styles = StyleSheet.create({
   overlay: {
     flex: 1,
     backgroundColor: colors.overlay,
-    justifyContent: 'center',
+    justifyContent: "center",
     padding: spacing.lg,
   },
 
@@ -346,19 +283,19 @@ const styles = StyleSheet.create({
     backgroundColor: colors.white,
     borderRadius: radius.xl,
     padding: spacing.xl,
-    maxHeight: '90%',
+    maxHeight: "90%",
   },
 
   title: {
     fontSize: typography.fontSize.xl,
     fontWeight: typography.fontWeight.bold,
     color: colors.textPrimary,
-    textAlign: 'right',
+    textAlign: "right",
     marginBottom: spacing.xl,
   },
 
   buttons: {
-    flexDirection: 'row-reverse',
+    flexDirection: "row-reverse",
     gap: spacing.md,
     marginTop: spacing.lg,
   },
@@ -368,8 +305,8 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: colors.borderDark,
     borderRadius: radius.md,
-    justifyContent: 'center',
-    alignItems: 'center',
+    justifyContent: "center",
+    alignItems: "center",
   },
 
   cancelText: {
@@ -377,46 +314,46 @@ const styles = StyleSheet.create({
     fontWeight: typography.fontWeight.medium,
   },
   studentsContainer: {
-  marginBottom: spacing.lg,
-},
+    marginBottom: spacing.lg,
+  },
 
-studentItem: {
-  padding: spacing.md,
-  backgroundColor: colors.offWhite,
-  borderRadius: radius.md,
-  marginBottom: spacing.sm,
-  borderWidth: 1,
-  borderColor: colors.border,
-},
+  studentItem: {
+    padding: spacing.md,
+    backgroundColor: colors.offWhite,
+    borderRadius: radius.md,
+    marginBottom: spacing.sm,
+    borderWidth: 1,
+    borderColor: colors.border,
+  },
 
-selectedStudent: {
-  borderColor: colors.primary,
-  backgroundColor: '#EAF3FB',
-},
+  selectedStudent: {
+    borderColor: colors.primary,
+    backgroundColor: "#EAF3FB",
+  },
 
-studentName: {
-  textAlign: 'right',
-  color: colors.textPrimary,
-  fontWeight: typography.fontWeight.medium,
-},
-sectionLabel: {
-  textAlign: 'right',
-  marginBottom: spacing.sm,
-  color: colors.textPrimary,
-  fontWeight: typography.fontWeight.medium,
-},
+  studentName: {
+    textAlign: "right",
+    color: colors.textPrimary,
+    fontWeight: typography.fontWeight.medium,
+  },
+  sectionLabel: {
+    textAlign: "right",
+    marginBottom: spacing.sm,
+    color: colors.textPrimary,
+    fontWeight: typography.fontWeight.medium,
+  },
 
-dateButton: {
-  backgroundColor: colors.offWhite,
-  borderWidth: 1,
-  borderColor: colors.border,
-  borderRadius: radius.md,
-  padding: spacing.md,
-  marginBottom: spacing.lg,
-},
+  dateButton: {
+    backgroundColor: colors.offWhite,
+    borderWidth: 1,
+    borderColor: colors.border,
+    borderRadius: radius.md,
+    padding: spacing.md,
+    marginBottom: spacing.lg,
+  },
 
-dateText: {
-  textAlign: 'right',
-  color: colors.textPrimary,
-},
+  dateText: {
+    textAlign: "right",
+    color: colors.textPrimary,
+  },
 });

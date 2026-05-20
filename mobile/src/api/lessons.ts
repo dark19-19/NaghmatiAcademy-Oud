@@ -1,0 +1,43 @@
+import { api } from './client';
+
+
+
+export async function getLessons() {
+  const res = await api.get(`/lessons`);
+  return res.data;
+}
+
+export async function createLesson(data: any) {
+  const res = await api.post(`/lessons`, data);
+  return res.data;
+}
+
+export async function updateLesson(
+  id: number,
+  data: any
+) {
+  const res = await api.patch(
+    `/lessons/${id}`,
+    data
+  );
+
+  return res.data;
+}
+
+export async function deleteLesson(
+  id: number
+) {
+  const res = await api.delete(
+    `/lessons/${id}`
+  );
+
+  return res.data;
+}
+
+export async function autoCompleteLessons() {
+  const res = await api.patch(
+    `/lessons/auto-complete`
+  );
+
+  return res.data;
+}

@@ -14,4 +14,8 @@ app.get('/', (_, res) => {
 
 app.use('/students', studentsRoutes);
 
+import lessonsRoutes from './modules/lessons/lessons.routes';
+
+app.use('/lessons', lessonsRoutes);
+
 export default app;

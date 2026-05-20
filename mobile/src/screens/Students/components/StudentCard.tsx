@@ -1,14 +1,9 @@
-import {
-  TouchableOpacity,
-  Text,
-  StyleSheet,
-  View,
-} from 'react-native';
+import { TouchableOpacity, Text, StyleSheet, View } from "react-native";
 
-import { colors } from '../../../theme/colors';
-import { spacing } from '../../../theme/spacing';
-import { radius } from '../../../theme/radius';
-import { typography } from '../../../theme/typography';
+import { colors } from "../../../theme/colors";
+import { spacing } from "../../../theme/spacing";
+import { radius } from "../../../theme/radius";
+import { typography } from "../../../theme/typography";
 
 interface Props {
   student: any;
@@ -16,23 +11,13 @@ interface Props {
   onPress: () => void;
 }
 
-export default function StudentCard({
-  student,
-  onPress,
-}: Props) {
+export default function StudentCard({ student, onPress }: Props) {
   return (
-    <TouchableOpacity
-      activeOpacity={0.9}
-      style={styles.card}
-      onPress={onPress}
-    >
-      <Text style={styles.id}>
-        #{student.id}
-      </Text>
+    <TouchableOpacity activeOpacity={0.9} style={styles.card} onPress={onPress}>
+      <Text style={styles.id}>#{student.id}</Text>
 
       <Text style={styles.name}>
-        {student.first_name}{' '}
-        {student.last_name}
+        {student.first_name} {student.last_name}
       </Text>
     </TouchableOpacity>
   );
@@ -52,7 +37,7 @@ const styles = StyleSheet.create({
 
     minHeight: 110,
 
-    justifyContent: 'center',
+    justifyContent: "center",
 
     borderWidth: 1,
     borderColor: colors.border,
@@ -67,7 +52,7 @@ const styles = StyleSheet.create({
 
     fontSize: typography.fontSize.lg,
 
-    textAlign: 'right',
+    textAlign: "right",
 
     marginBottom: spacing.sm,
   },
@@ -79,6 +64,6 @@ const styles = StyleSheet.create({
 
     fontSize: typography.fontSize.md,
 
-    textAlign: 'right',
+    textAlign: "right",
   },
 });

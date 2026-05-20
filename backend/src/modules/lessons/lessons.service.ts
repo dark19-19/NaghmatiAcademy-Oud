@@ -1,0 +1,46 @@
+import { LessonsRepository } from './lessons.repository';
+import { CreateLessonDTO, UpdateLessonDTO } from './lessons.types';
+
+export const LessonsService = {
+  async createLesson(data: CreateLessonDTO) {
+    return LessonsRepository.create(data);
+  },
+
+  async getLessons() {
+    return LessonsRepository.findAll();
+  },
+
+  async getLessonById(id: number) {
+    return LessonsRepository.findById(id);
+  },
+
+  async updateLesson(id: number, data: UpdateLessonDTO) {
+    return LessonsRepository.update(id, data);
+  },
+
+  async deleteLesson(id: number) {
+    return LessonsRepository.delete(id);
+  },
+
+  async syncLessonStatus() {
+    const lessons = await LessonsRepository.findScheduled();
+
+    const now = new Date();
+
+    for (const lesson of lessons) {
+      const start = new Date(lesson.lesson_datetime);
+
+      const end = new Date(start);
+      end.setMinutes(end.getMinutes() + lesson.duration);
+
+      if (now >= end) {
+        await LessonsRepository.update(lesson.id, {
+          status: 'completed',
+        });
+      }
+    }
+  },
+  async autoCompleteLessons() {
+  return LessonsRepository.autoCompleteLessons();
+},
+};

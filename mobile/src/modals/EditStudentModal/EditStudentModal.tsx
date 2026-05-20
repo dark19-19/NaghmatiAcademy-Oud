@@ -141,17 +141,14 @@ export default function EditStudentModal({
     >
       <View style={styles.overlay}>
         <KeyboardAvoidingView
-          behavior={Platform.OS === "ios" ? "padding" : "height"}
-          style={styles.keyboardContainer}
+          behavior={Platform.OS === "ios" ? "position" : "padding"}
+          keyboardVerticalOffset={5}
         >
           <View style={styles.modal}>
             <ScrollView
               showsVerticalScrollIndicator={false}
               keyboardShouldPersistTaps="handled"
               keyboardDismissMode="on-drag"
-              contentContainerStyle={{
-                paddingBottom: 40,
-              }}
             >
               <Text style={styles.title}>تعديل الطالب</Text>
 
@@ -265,8 +262,5 @@ const styles = StyleSheet.create({
   cancelText: {
     color: colors.textPrimary,
     fontWeight: typography.fontWeight.medium,
-  },
-  keyboardContainer: {
-    width: "100%",
   },
 });

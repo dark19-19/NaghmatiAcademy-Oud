@@ -6,6 +6,8 @@ import {
   ScrollView,
   TouchableOpacity,
   Alert,
+  KeyboardAvoidingView,
+  Platform,
 } from "react-native";
 
 import { useState } from "react";
@@ -126,6 +128,10 @@ export default function AddStudentModal({
       statusBarTranslucent
     >
       <View style={styles.overlay}>
+        <KeyboardAvoidingView
+          behavior={Platform.OS === "ios" ? "position" : "padding"}
+          keyboardVerticalOffset={5}
+        >
           <View style={styles.modal}>
             <ScrollView
               showsVerticalScrollIndicator={false}
@@ -193,6 +199,7 @@ export default function AddStudentModal({
               </View>
             </ScrollView>
           </View>
+        </KeyboardAvoidingView>
       </View>
     </Modal>
   );
@@ -243,5 +250,4 @@ const styles = StyleSheet.create({
     color: colors.textPrimary,
     fontWeight: typography.fontWeight.medium,
   },
-
 });
