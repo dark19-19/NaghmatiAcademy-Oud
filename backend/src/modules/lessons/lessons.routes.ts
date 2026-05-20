@@ -8,6 +8,12 @@ import {
 
 const router = Router();
 
+router.get('/today', LessonsController.getTodayLessons);
+router.patch(
+  '/auto-complete',
+  LessonsController.autoCompleteLessons
+);
+
 router.post(
   '/',
   validate(createLessonSchema),
@@ -24,9 +30,5 @@ router.patch(
 
 router.delete('/:id', LessonsController.remove);
 
-router.patch(
-  '/auto-complete',
-  LessonsController.autoCompleteLessons
-);
 
 export default router;

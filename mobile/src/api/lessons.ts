@@ -41,3 +41,10 @@ export async function autoCompleteLessons() {
 
   return res.data;
 }
+
+export async function getTodayLessons() {
+  const res = await api.get(
+    `/lessons/today`
+  );
+  return res.data;
+}

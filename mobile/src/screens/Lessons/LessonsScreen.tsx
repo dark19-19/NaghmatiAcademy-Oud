@@ -25,6 +25,8 @@ import LessonDetailsModal from "../../modals/LessonDetailsModal/LessonDetailsMod
 import EmptyState from "../../components/EmptyState/EmptyState";
 import Loader from "../../components/Loader/Loader";
 import EditLessonModal from "../../modals/EditLessonModal/EditLessonModal";
+import AppHeader from "../../components/AppHeader/AppHeader";
+import ScreenContainer from "../../components/ScreenContainer/ScreenContainer";
 
 export default function LessonsScreen() {
   const [lessons, setLessons] = useState<any[]>([]);
@@ -71,69 +73,72 @@ export default function LessonsScreen() {
   }, []);
 
   return (
-    <SafeAreaView style={styles.container} edges={["top"]}>
-      <Text style={styles.title}>الدروس</Text>
+    <ScreenContainer>
+      <SafeAreaView style={styles.container} edges={["top"]}>
+        <AppHeader />
+        <Text style={styles.title}>الدروس</Text>
 
-      {loading ? (
-        <Loader />
-      ) : lessons.length === 0 ? (
-        <EmptyState message="لا يوجد دروس" />
-      ) : (
-        <FlatList
-          refreshControl={
-            <RefreshControl
-              refreshing={refreshing}
-              onRefresh={handleRefresh}
-              colors={[colors.primary]}
-              tintColor={colors.primary}
-            />
-          }
-          data={lessons}
-          keyExtractor={(item) => item.id.toString()}
-          numColumns={2}
-          columnWrapperStyle={styles.row}
-          renderItem={({ item }) => (
-            <LessonCard
-              lesson={item}
-              onPress={() => {
-                setSelectedLesson(item);
+        {loading ? (
+          <Loader />
+        ) : lessons.length === 0 ? (
+          <EmptyState message="لا يوجد دروس" />
+        ) : (
+          <FlatList
+            refreshControl={
+              <RefreshControl
+                refreshing={refreshing}
+                onRefresh={handleRefresh}
+                colors={[colors.primary]}
+                tintColor={colors.primary}
+              />
+            }
+            data={lessons}
+            keyExtractor={(item) => item.id.toString()}
+            numColumns={2}
+            columnWrapperStyle={styles.row}
+            renderItem={({ item }) => (
+              <LessonCard
+                lesson={item}
+                onPress={() => {
+                  setSelectedLesson(item);
 
-                setDetailsVisible(true);
-              }}
-            />
-          )}
-          showsVerticalScrollIndicator={false}
+                  setDetailsVisible(true);
+                }}
+              />
+            )}
+            showsVerticalScrollIndicator={false}
+          />
+        )}
+        <TouchableOpacity
+          style={styles.fab}
+          onPress={() => setModalVisible(true)}
+        >
+          <Text style={styles.fabText}>+</Text>
+        </TouchableOpacity>
+        <AddLessonModal
+          visible={modalVisible}
+          onClose={() => setModalVisible(false)}
+          onCreated={loadLessons}
         />
-      )}
-      <TouchableOpacity
-        style={styles.fab}
-        onPress={() => setModalVisible(true)}
-      >
-        <Text style={styles.fabText}>+</Text>
-      </TouchableOpacity>
-      <AddLessonModal
-        visible={modalVisible}
-        onClose={() => setModalVisible(false)}
-        onCreated={loadLessons}
-      />
-      <LessonDetailsModal
-        visible={detailsVisible}
-        lesson={selectedLesson}
-        onClose={() => setDetailsVisible(false)}
-        onEdit={() => {
-          setDetailsVisible(false);
+        <LessonDetailsModal
+          visible={detailsVisible}
+          lesson={selectedLesson}
+          onClose={() => setDetailsVisible(false)}
+          onEdit={() => {
+            setDetailsVisible(false);
 
-          setEditVisible(true);
-        }}
-        onDeleted={loadLessons}
-      />
-      <EditLessonModal
-        visible={editVisible}
-        lesson={selectedLesson}
-        onClose={() => setEditVisible(false)}
-        onUpdated={loadLessons}
-      />
-    </SafeAreaView>
+            setEditVisible(true);
+          }}
+          onDeleted={loadLessons}
+        />
+        <EditLessonModal
+          visible={editVisible}
+          lesson={selectedLesson}
+          onClose={() => setEditVisible(false)}
+          onUpdated={loadLessons}
+        />
+      </SafeAreaView>
+    </ScreenContainer>
   );
 }
 

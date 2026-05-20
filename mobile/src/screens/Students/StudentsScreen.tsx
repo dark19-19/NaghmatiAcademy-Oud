@@ -30,6 +30,8 @@ import { spacing } from "../../theme/spacing";
 import { typography } from "../../theme/typography";
 import { SafeAreaView } from "react-native-safe-area-context";
 
+import AppHeader from "../../components/AppHeader/AppHeader";
+
 export default function StudentsScreen() {
   const [students, setStudents] = useState<Student[]>([]);
 
@@ -78,6 +80,7 @@ export default function StudentsScreen() {
   return (
     <ScreenContainer>
       <SafeAreaView style={styles.container} edges={["top"]}>
+        <AppHeader />
         <Text style={styles.title}>الطلاب</Text>
 
         <AppInput

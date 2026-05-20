@@ -1,47 +1,144 @@
-import { View, Text, RefreshControl } from 'react-native';
+import { View, Text, FlatList, StyleSheet, RefreshControl } from "react-native";
+
+import { useEffect, useState } from "react";
+
 import { SafeAreaView } from "react-native-safe-area-context";
-import { spacing } from '../../theme';
 
-import {
-  useEffect,
-  useState
-} from 'react';
+import AppHeader from "../../components/AppHeader/AppHeader";
 
-import {
-  autoCompleteLessons,
-} from '../../api/lessons';
+import LessonCard from "../Lessons/components/LessonCard";
+
+import { autoCompleteLessons, getTodayLessons } from "../../api/lessons";
+
+import { colors } from "../../theme/colors";
+
+import { spacing } from "../../theme/spacing";
+
+import { typography } from "../../theme/typography";
+
+import ScreenContainer from "../../components/ScreenContainer/ScreenContainer";
 
 export default function HomeScreen() {
+  const [todayLessons, setTodayLessons] = useState<any[]>([]);
+
+  const [loading, setLoading] = useState(false);
+
+  const [refreshing, setRefreshing] = useState(false);
+
+  const [initialized, setInitialized] = useState(false);
+
   useEffect(() => {
-    autoCompleteLessons();
+    initializeHome();
   }, []);
 
-  async function handleAutoComplete() {
-  try {
-    await autoCompleteLessons();
-  } catch (err) {
-    console.log(err);
+  async function initializeHome() {
+    try {
+      setLoading(true);
+
+      await autoCompleteLessons();
+
+      await loadTodayLessons();
+    } catch (err) {
+      console.log(err);
+    } finally {
+      setLoading(false);
+
+      setInitialized(true);
+    }
   }
-}
 
-// const [refreshing, setRefreshing] = useState(false);
-//   async function handleRefresh() {
-//     try {
-//       setRefreshing(true);
+  async function loadTodayLessons() {
+    try {
+      const data = await getTodayLessons();
 
-//       // await loadLessons();
-//     } catch (err) {
-//       console.log(err);
-//     } finally {
-//       setRefreshing(false);
-//     }
-//   }
+      setTodayLessons(data || []);
+    } catch (err) {
+      console.log(err);
+    }
+  }
 
-handleAutoComplete();
+  async function handleRefresh() {
+    try {
+      setRefreshing(true);
+
+      await autoCompleteLessons();
+
+      await loadTodayLessons();
+    } catch (err) {
+      console.log(err);
+    } finally {
+      setRefreshing(false);
+    }
+  }
 
   return (
-    <SafeAreaView style={{ flex: 1, padding: spacing.md }} edges={['top']}>
-      <Text>الرئيسية</Text>
-    </SafeAreaView>
+    <ScreenContainer>
+      <SafeAreaView style={styles.container} edges={["top"]}>
+        <AppHeader />
+
+        <View style={styles.content}>
+          <Text style={styles.title}>دروس اليوم</Text>
+
+          <FlatList
+            data={todayLessons}
+            keyExtractor={(item) => item.id.toString()}
+            renderItem={({ item }) => (
+              <LessonCard lesson={item} onPress={() => {}} />
+            )}
+            refreshControl={
+              <RefreshControl
+                refreshing={refreshing}
+                onRefresh={handleRefresh}
+                colors={[colors.primary]}
+                tintColor={colors.primary}
+              />
+            }
+            ListEmptyComponent={
+              !loading && initialized ? (
+                <Text style={styles.empty}>لا توجد دروس اليوم</Text>
+              ) : null
+            }
+            contentContainerStyle={{
+              paddingBottom: 40,
+            }}
+            showsVerticalScrollIndicator={false}
+          />
+        </View>
+      </SafeAreaView>
+    </ScreenContainer>
   );
 }
+
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+  },
+
+  content: {
+    flex: 1,
+
+    padding: spacing.lg,
+  },
+
+  title: {
+    textAlign: "right",
+
+    fontSize: typography.fontSize.xxl,
+
+    fontWeight: typography.fontWeight.bold,
+
+    color: colors.textPrimary,
+
+    marginBottom: spacing.lg,
+  },
+
+  empty: {
+    textAlign: "center",
+
+    marginTop: 40,
+
+    color: colors.textSecondary,
+
+    fontSize: typography.fontSize.md,
+  },
+});

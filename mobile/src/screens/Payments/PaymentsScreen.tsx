@@ -29,6 +29,9 @@ import { spacing } from "../../theme/spacing";
 
 import { typography } from "../../theme/typography";
 
+import AppHeader from "../../components/AppHeader/AppHeader";
+import ScreenContainer from "../../components/ScreenContainer/ScreenContainer";
+
 export default function PaymentsScreen() {
   const [payments, setPayments] = useState<any[]>([]);
 
@@ -73,63 +76,69 @@ export default function PaymentsScreen() {
   }
 
   return (
-    <SafeAreaView style={styles.container} edges={["top"]}>
+    <ScreenContainer>
+      <SafeAreaView style={styles.container} edges={["top"]}>
+        <AppHeader />
         <Text style={styles.title}>المدفوعات</Text>
 
-      <FlatList
-        data={payments}
-        keyExtractor={(item) => item.id.toString()}
-        numColumns={2}
-        columnWrapperStyle={styles.row}
-        renderItem={({ item }) => (
-          <PaymentCard
-            payment={item}
-            onPress={() => {
-              setSelectedPayment(item);
+        <FlatList
+          data={payments}
+          keyExtractor={(item) => item.id.toString()}
+          numColumns={2}
+          columnWrapperStyle={styles.row}
+          renderItem={({ item }) => (
+            <PaymentCard
+              payment={item}
+              onPress={() => {
+                setSelectedPayment(item);
 
-              setDetailsVisible(true);
-            }}
-          />
-        )}
-        refreshControl={
-          <RefreshControl
-            refreshing={refreshing}
-            onRefresh={handleRefresh}
-            colors={[colors.primary]}
-            tintColor={colors.primary}
-          />
-        }
-        ListEmptyComponent={<Text style={styles.empty}>لا توجد مدفوعات</Text>}
-      />
-      <TouchableOpacity style={styles.fab} onPress={() => setAddVisible(true)}>
-        <Text style={styles.fabText}>+</Text>
-      </TouchableOpacity>
+                setDetailsVisible(true);
+              }}
+            />
+          )}
+          refreshControl={
+            <RefreshControl
+              refreshing={refreshing}
+              onRefresh={handleRefresh}
+              colors={[colors.primary]}
+              tintColor={colors.primary}
+            />
+          }
+          ListEmptyComponent={<Text style={styles.empty}>لا توجد مدفوعات</Text>}
+        />
+        <TouchableOpacity
+          style={styles.fab}
+          onPress={() => setAddVisible(true)}
+        >
+          <Text style={styles.fabText}>+</Text>
+        </TouchableOpacity>
 
-      <AddPaymentModal
-        visible={addVisible}
-        onClose={() => setAddVisible(false)}
-        onCreated={loadPayments}
-      />
+        <AddPaymentModal
+          visible={addVisible}
+          onClose={() => setAddVisible(false)}
+          onCreated={loadPayments}
+        />
 
-      <PaymentDetailsModal
-        visible={detailsVisible}
-        payment={selectedPayment}
-        onClose={() => setDetailsVisible(false)}
-        onEdit={() => {
-          setDetailsVisible(false);
+        <PaymentDetailsModal
+          visible={detailsVisible}
+          payment={selectedPayment}
+          onClose={() => setDetailsVisible(false)}
+          onEdit={() => {
+            setDetailsVisible(false);
 
-          setEditVisible(true);
-        }}
-        onDeleted={loadPayments}
-      />
+            setEditVisible(true);
+          }}
+          onDeleted={loadPayments}
+        />
 
-      <EditPaymentModal
-        visible={editVisible}
-        payment={selectedPayment}
-        onClose={() => setEditVisible(false)}
-        onUpdated={loadPayments}
-      />
-    </SafeAreaView>
+        <EditPaymentModal
+          visible={editVisible}
+          payment={selectedPayment}
+          onClose={() => setEditVisible(false)}
+          onUpdated={loadPayments}
+        />
+      </SafeAreaView>
+    </ScreenContainer>
   );
 }
 

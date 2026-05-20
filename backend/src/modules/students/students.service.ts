@@ -76,6 +76,6 @@ export class StudentsService {
       throw new Error('Student not found');
     }
 
-    await this.studentsRepository.delete(id);
+    await this.studentsRepository.deleteStudentWithEverything(id);
   }
 }

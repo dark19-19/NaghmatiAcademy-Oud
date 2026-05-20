@@ -122,4 +122,15 @@ export class StudentsRepository {
       [id]
     );
   }
+
+  async deleteStudentWithEverything(id: number): Promise<void> {
+    const sql1 = `DELETE FROM payments WHERE student_id = ?`;
+    await dbRun(sql1, [id]);
+
+    const sql2 = 'DELETE FROM lessons WHERE student_id = ?';
+    await dbRun(sql2, [id]);
+
+    const sql3 = 'DELETE FROM students WHERE id = ?';
+    await dbRun(sql3, [id]);
+  }
 }

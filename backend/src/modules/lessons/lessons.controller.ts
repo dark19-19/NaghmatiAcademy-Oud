@@ -47,4 +47,22 @@ export const LessonsController = {
     });
   }
 },
+
+async getTodayLessons(
+  req: Request,
+  res: Response
+) {
+  try {
+    const data =
+      await LessonsService.getTodayLessons();
+    res.json(data);
+  } catch (err) {
+    console.log(err);
+
+    return res.status(500).json({
+      message:
+        'Failed to fetch today\'s lessons',
+    });
+  }
+}
 };

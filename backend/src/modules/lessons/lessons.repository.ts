@@ -78,18 +78,40 @@ export const LessonsRepository = {
 
   async autoCompleteLessons() {
     const sql = `
-      UPDATE lessons
+    UPDATE lessons
 
-      SET
-        status = 'completed',
-        updated_at = CURRENT_TIMESTAMP
+    SET
+      status = 'completed',
+      updated_at = CURRENT_TIMESTAMP
 
-      WHERE
-        status = 'scheduled'
+    WHERE
+      status = 'scheduled'
 
-      AND
-        lesson_datetime <= datetime('now')
+      AND datetime(lesson_datetime)
+      <= datetime('now', 'localtime')
     `
     await dbRun(sql);
+  },
+
+  async getTodayLessons() {
+    const sql = `
+    SELECT
+      lessons.*,
+
+      students.first_name,
+      students.last_name
+
+    FROM lessons
+
+    INNER JOIN students
+      ON students.id = lessons.student_id
+
+    WHERE DATE(lesson_datetime)
+      = DATE('now', 'localtime')
+
+    ORDER BY lesson_datetime ASC
+  `;
+
+  return await dbAll(sql);
   }
 };
