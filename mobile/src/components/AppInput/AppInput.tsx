@@ -3,6 +3,7 @@ import {
   Text,
   TextInput,
   StyleSheet,
+  TextInputProps,
 } from 'react-native';
 
 import { colors } from '../../theme/colors';
@@ -10,18 +11,17 @@ import { spacing } from '../../theme/spacing';
 import { radius } from '../../theme/radius';
 import { typography } from '../../theme/typography';
 
-interface Props {
+interface Props
+  extends TextInputProps {
   label?: string;
-  value: string;
-  onChangeText: (text: string) => void;
-  placeholder?: string;
 }
 
 export default function AppInput({
   label,
-  value,
-  onChangeText,
-  placeholder,
+
+  style,
+
+  ...props
 }: Props) {
   return (
     <View style={styles.container}>
@@ -32,13 +32,18 @@ export default function AppInput({
       )}
 
       <TextInput
-        style={styles.input}
-        value={value}
-        onChangeText={onChangeText}
-        placeholder={placeholder}
-        placeholderTextColor={colors.textMuted}
-        blurOnSubmit
-        returnKeyType="done"
+        style={[
+          styles.input,
+          style,
+        ]}
+
+        placeholderTextColor={
+          colors.textSecondary
+        }
+
+        textAlign="right"
+
+        {...props}
       />
     </View>
   );
@@ -50,20 +55,38 @@ const styles = StyleSheet.create({
   },
 
   label: {
+    textAlign: 'right',
+
     marginBottom: spacing.sm,
+
     color: colors.textPrimary,
-    fontSize: typography.fontSize.sm,
-    fontWeight: typography.fontWeight.medium,
+
+    fontSize:
+      typography.fontSize.md,
   },
 
   input: {
-    backgroundColor: colors.white,
+    backgroundColor:
+      colors.white,
+
     borderWidth: 1,
-    borderColor: colors.border,
-    borderRadius: radius.md,
-    paddingHorizontal: spacing.md,
-    paddingVertical: spacing.md,
-    fontSize: typography.fontSize.md,
-    color: colors.textPrimary,
+
+    borderColor:
+      colors.border,
+
+    borderRadius:
+      radius.md,
+
+    paddingHorizontal:
+      spacing.md,
+
+    paddingVertical:
+      spacing.md,
+
+    color:
+      colors.textPrimary,
+
+    fontSize:
+      typography.fontSize.md,
   },
 });

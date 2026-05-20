@@ -18,4 +18,8 @@ import lessonsRoutes from './modules/lessons/lessons.routes';
 
 app.use('/lessons', lessonsRoutes);
 
+import paymentsRoutes
+from './modules/payments/payments.routes';
+app.use('/payments', paymentsRoutes);
+
 export default app;

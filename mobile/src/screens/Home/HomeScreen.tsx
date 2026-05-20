@@ -24,18 +24,18 @@ export default function HomeScreen() {
   }
 }
 
-const [refreshing, setRefreshing] = useState(false);
-  async function handleRefresh() {
-    try {
-      setRefreshing(true);
+// const [refreshing, setRefreshing] = useState(false);
+//   async function handleRefresh() {
+//     try {
+//       setRefreshing(true);
 
-      // await loadLessons();
-    } catch (err) {
-      console.log(err);
-    } finally {
-      setRefreshing(false);
-    }
-  }
+//       // await loadLessons();
+//     } catch (err) {
+//       console.log(err);
+//     } finally {
+//       setRefreshing(false);
+//     }
+//   }
 
 handleAutoComplete();
 
