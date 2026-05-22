@@ -131,6 +131,13 @@ export default function StudentDetailsModal({
               </View>
             )}
 
+            <View style={styles.section}>
+              <Text style={styles.label}>الدروس المتبقية</Text>
+              <Text style={styles.value}>
+                 {student.remaining_lessons}
+              </Text>
+            </View>
+
             {student.notes && (
               <View style={styles.section}>
                 <Text style={styles.label}>ملاحظات</Text>
@@ -234,4 +241,14 @@ const styles = StyleSheet.create({
     color: colors.textPrimary,
     fontWeight: typography.fontWeight.medium,
   },
+  lessonsLeft: {
+  marginTop: 6,
+
+  fontSize: 14,
+
+  color:
+    colors.textSecondary,
+
+  fontWeight: '600',
+},
 });
