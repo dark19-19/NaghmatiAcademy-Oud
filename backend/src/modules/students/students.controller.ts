@@ -99,4 +99,84 @@ export class StudentsController {
       });
     }
   }
+
+   async  getStudentLessons(
+  req: Request,
+  res: Response
+) {
+  try {
+    const studentId =
+      Number(req.params.id);
+
+    const lessons =
+      await studentsService
+        .getStudentLessons(
+          studentId
+        );
+
+    return res.json({
+      lessons,
+    });
+  } catch (err) {
+    console.log(err);
+
+    return res.status(500).json({
+      message:
+        'Failed to fetch lessons',
+    });
+  }
+}
+
+ async  getStudentAttendance(
+  req: Request,
+  res: Response
+) {
+  try {
+    const studentId =
+      Number(req.params.id);
+
+    const attendance =
+      await studentsService
+        .getStudentAttendance(
+          studentId
+        );
+
+    return res.json({
+      attendance,
+    });
+  } catch (err) {
+    console.log(err);
+
+    return res.status(500).json({
+      message:
+        'Failed to fetch attendance',
+    });
+  }
+}
+ async getStudentPayments(
+  req: Request,
+  res: Response
+) {
+  try {
+    const studentId =
+      Number(req.params.id);
+
+    const payments =
+      await studentsService
+        .getStudentPayments(
+          studentId
+        );
+
+    return res.json({
+      payments,
+    });
+  } catch (err) {
+    console.log(err);
+
+    return res.status(500).json({
+      message:
+        'Failed to fetch payments',
+    });
+  }
+}
 }

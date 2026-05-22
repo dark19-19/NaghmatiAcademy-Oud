@@ -95,8 +95,25 @@ export class StudentsRepository {
     const offset = (page - 1) * limit;
 
     let sql = `
-      SELECT *
-      FROM students
+      SELECT
+      students.*,
+
+      COALESCE(
+        SUM(payments.amount),
+        0
+      ) as paid_amount,
+
+      students.total_amount -
+      COALESCE(
+        SUM(payments.amount),
+        0
+      ) as remaining_amount
+
+    FROM students
+
+    LEFT JOIN payments
+    ON payments.student_id =
+      students.id
     `;
 
     const params: any[] = [];
@@ -117,7 +134,8 @@ export class StudentsRepository {
     }
 
     sql += `
-      ORDER BY created_at DESC
+      GROUP BY students.id
+      ORDER BY students.id DESC
       LIMIT ?
       OFFSET ?
     `;
@@ -130,10 +148,34 @@ export class StudentsRepository {
   async findById(
     id: number
   ): Promise<any> {
-    return dbGet<any>(
-      `SELECT * FROM students WHERE id = ?`,
-      [id]
-    );
+    return dbGet(
+    `
+    SELECT
+      students.*,
+
+      COALESCE(
+        SUM(payments.amount),
+        0
+      ) as paid_amount,
+
+      students.total_amount -
+      COALESCE(
+        SUM(payments.amount),
+        0
+      ) as remaining_amount
+
+    FROM students
+
+    LEFT JOIN payments
+    ON payments.student_id =
+      students.id
+
+    WHERE students.id = ?
+
+    GROUP BY students.id
+    `,
+    [id]
+  );
   }
 
   async update(
@@ -180,4 +222,61 @@ export class StudentsRepository {
     const sql3 = 'DELETE FROM students WHERE id = ?';
     await dbRun(sql3, [id]);
   }
+
+  async  getStudentLessons(
+  studentId: number
+) {
+  return dbAll(
+    `
+    SELECT *
+    FROM lessons
+
+    WHERE student_id = ?
+
+    ORDER BY id DESC
+    `,
+    [studentId]
+  );
+}
+
+ async  getStudentAttendance(
+  studentId: number
+) {
+  return dbAll(
+    `
+    SELECT
+      lesson_attendance.*,
+
+      lessons.lesson_day,
+
+      lessons.lesson_time
+
+    FROM lesson_attendance
+
+    INNER JOIN lessons
+    ON lessons.id =
+      lesson_attendance.lesson_id
+
+    WHERE lessons.student_id = ?
+
+    ORDER BY completed_at DESC
+    `,
+    [studentId]
+  );
+}
+ async getStudentPayments(
+  studentId: number
+) {
+  return dbAll(
+    `
+    SELECT *
+    FROM payments
+
+    WHERE student_id = ?
+
+    ORDER BY payment_date DESC
+    `,
+    [studentId]
+  );
+}
 }

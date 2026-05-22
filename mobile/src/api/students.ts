@@ -90,3 +90,36 @@ export async function deleteStudent(
 
   return response.data;
 }
+
+export async function getStudentLessons(
+  studentId: number
+) {
+  const res =
+    await api.get(
+      `/students/${studentId}/lessons`
+    );
+
+  return res.data;
+}
+
+export async function getStudentAttendance(
+  studentId: number
+) {
+  const res =
+    await api.get(
+      `/students/${studentId}/attendance`
+    );
+
+  return res.data;
+}
+
+export async function getStudentPayments(
+  studentId: number
+) {
+  const res =
+    await api.get(
+      `/students/${studentId}/payments`
+    );
+
+  return res.data;
+}

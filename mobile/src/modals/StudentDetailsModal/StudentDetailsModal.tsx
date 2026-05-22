@@ -17,9 +17,18 @@ import { spacing } from "../../theme/spacing";
 import { radius } from "../../theme/radius";
 import { typography } from "../../theme/typography";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 
 import EditStudentModal from "../EditStudentModal/EditStudentModal";
+
+import { getStudentLessons, getStudentAttendance } from "../../api/students";
+
+import { translateDay } from "../../utils/dayTranslation";
+import { getStudentPayments } from "../../api/students";
+
+import {
+  formatDateArabic,
+} from '../../utils/formatDateArabic';
 
 interface Props {
   visible: boolean;
@@ -39,6 +48,39 @@ export default function StudentDetailsModal({
   if (!student) return null;
 
   const [editVisible, setEditVisible] = useState(false);
+
+  const [lessons, setLessons] = useState<any[]>([]);
+
+  const [attendance, setAttendance] = useState<any[]>([]);
+  const [payments, setPayments] = useState<any[]>([]);
+
+  useEffect(() => {
+    if (!student) {
+      return;
+    }
+
+    loadStudentData();
+  }, [student]);
+
+  async function loadStudentData() {
+    try {
+      const [lessonsRes, attendanceRes, paymentsRes] = await Promise.all([
+        getStudentLessons(student.id),
+
+        getStudentAttendance(student.id),
+
+        getStudentPayments(student.id),
+      ]);
+
+      setLessons(lessonsRes.lessons);
+
+      setAttendance(attendanceRes.attendance);
+
+      setPayments(paymentsRes.payments);
+    } catch (err) {
+      console.log(err);
+    }
+  }
 
   async function handleDelete() {
     Alert.alert("حذف الطالب", "هل أنت متأكد من حذف الطالب؟", [
@@ -68,6 +110,24 @@ export default function StudentDetailsModal({
     ]);
   }
 
+  function formatAttendanceDate(date: string) {
+    const parsed = new Date(date);
+
+    return parsed.toLocaleString("en-US", {
+      day: "2-digit",
+
+      month: "short",
+
+      year: "numeric",
+
+      hour: "numeric",
+
+      minute: "2-digit",
+
+      hour12: true,
+    });
+  }
+
   return (
     <Modal
       visible={visible}
@@ -85,57 +145,130 @@ export default function StudentDetailsModal({
           >
             <Text style={styles.title}>تفاصيل الطالب</Text>
 
-            <View style={styles.section}>
-              <Text style={styles.label}>الاسم</Text>
+            <View style={styles.detailContainer}>
+              <Text style={styles.sectionTitle}>المعلومات الشخصية</Text>
 
-              <Text style={styles.value}>
-                {student.first_name} {student.last_name}
-              </Text>
+              <View style={styles.section}>
+                <Text style={styles.label}>الاسم</Text>
+                <Text style={styles.value}>
+                  {student.first_name} {student.last_name}
+                </Text>
+              </View>
+
+              {student.contact_info && (
+                <View style={styles.section}>
+                  <Text style={styles.label}>التواصل</Text>
+                  <Text style={styles.value}>{student.contact_info}</Text>
+                </View>
+              )}
+
+              {student.location && (
+                <View style={styles.section}>
+                  <Text style={styles.label}>الموقع</Text>
+                  <Text style={styles.value}>{student.location}</Text>
+                </View>
+              )}
+
+              {student.nationality && (
+                <View style={styles.section}>
+                  <Text style={styles.label}>الجنسية</Text>
+                  <Text style={styles.value}>{student.nationality}</Text>
+                </View>
+              )}
             </View>
 
-            {student.contact_info && (
+            <View style={styles.detailContainer}>
+              <Text style={styles.sectionTitle}>معلومات الدروس</Text>
+
+              {student.total_lessons && (
+                <View style={styles.section}>
+                  <Text style={styles.label}>إجمالي الدروس</Text>
+                  <Text style={styles.value}>{student.total_lessons}</Text>
+                </View>
+              )}
+              {student.lessons_per_week && (
+                <View style={styles.section}>
+                  <Text style={styles.label}>الدروس أسبوعياً</Text>
+
+                  <Text style={styles.value}>{student.lessons_per_week}</Text>
+                </View>
+              )}
+
               <View style={styles.section}>
-                <Text style={styles.label}>التواصل</Text>
-
-                <Text style={styles.value}>{student.contact_info}</Text>
+                <Text style={styles.label}>الدروس المتبقية</Text>
+                <Text style={styles.value}>{student.remaining_lessons}</Text>
               </View>
-            )}
-
-            {student.location && (
-              <View style={styles.section}>
-                <Text style={styles.label}>الموقع</Text>
-
-                <Text style={styles.value}>{student.location}</Text>
-              </View>
-            )}
-
-            {student.nationality && (
-              <View style={styles.section}>
-                <Text style={styles.label}>الجنسية</Text>
-
-                <Text style={styles.value}>{student.nationality}</Text>
-              </View>
-            )}
-
-            <View style={styles.section}>
-              <Text style={styles.label}>المبلغ الكلي</Text>
-
-              <Text style={styles.value}>{student.total_amount}$</Text>
             </View>
 
-            {student.lessons_per_week && (
+            <View style={styles.detailContainer}>
+              <Text style={styles.sectionTitle}>المعلومات المالية</Text>
               <View style={styles.section}>
-                <Text style={styles.label}>الدروس أسبوعياً</Text>
+                <Text style={styles.label}>المبلغ الكلي</Text>
 
-                <Text style={styles.value}>{student.lessons_per_week}</Text>
+                <Text style={styles.value}>{student.total_amount} $</Text>
               </View>
-            )}
+              <View style={styles.section}>
+                <Text style={styles.label}>المبلغ المتبقي</Text>
+                <Text style={styles.value}>
+                  {student.remaining_amount !== undefined
+                    ? student.remaining_amount
+                    : "0"}{" "}
+                  $
+                </Text>
+              </View>
+              <View style={styles.section}>
+                <Text style={styles.label}>المبلغ المدفوع</Text>
+                <Text style={styles.value}>
+                  {student.paid_amount !== undefined
+                    ? student.paid_amount
+                    : "0"}{" "}
+                  $
+                </Text>
+              </View>
+            </View>
+            <View style={styles.detailContainer}>
+              <Text style={styles.sectionTitle}>الدروس</Text>
+              {lessons.length === 0 ? (
+                <Text style={styles.value}>لا يوجد دروس مجدولة</Text>
+              ) : (
+                lessons.map((lesson) => (
+                  <View key={lesson.id} style={styles.infoCard}>
+                    <Text>{translateDay(lesson.lesson_day)}</Text>
 
-            <View style={styles.section}>
-              <Text style={styles.label}>الدروس المتبقية</Text>
-              <Text style={styles.value}>
-                 {student.remaining_lessons}
-              </Text>
+                    <Text>{lesson.lesson_time}</Text>
+                  </View>
+                ))
+              )}
+            </View>
+
+            <View style={styles.detailContainer}>
+              <Text style={styles.sectionTitle}>الحضور</Text>
+              {attendance.length === 0 ? (
+                <Text style={styles.value}>لا يوجد سجل حضور</Text>
+              ) : (
+                attendance.map((item) => (
+                  <View key={item.id} style={styles.infoCard}>
+                    <Text>موعد الدرس: {translateDay(item.lesson_day)}</Text>
+
+                    <Text>
+                      تاريخ الإكمال: {formatDateArabic(item.completed_at)}
+                    </Text>
+                  </View>
+                ))
+              )}
+            </View>
+            <View style={styles.detailContainer}>
+              <Text style={styles.sectionTitle}>سجل الدفعات</Text>
+              {payments.length === 0 ? (
+                <Text style={styles.value}>لا يوجد سجل دفعات</Text>
+              ) : (
+                payments.map((payment) => (
+                  <View key={payment.id} style={styles.infoCard}>
+                    <Text>المبلغ: {payment.amount} $</Text>
+                    <Text>التاريخ: {formatDateArabic(payment.payment_date)}</Text>
+                  </View>
+                ))
+              )}
             </View>
 
             {student.notes && (
@@ -199,7 +332,6 @@ const styles = StyleSheet.create({
     fontSize: typography.fontSize.xl,
     fontWeight: typography.fontWeight.bold,
     color: colors.textPrimary,
-    textAlign: "right",
     marginBottom: spacing.xl,
   },
 
@@ -242,13 +374,30 @@ const styles = StyleSheet.create({
     fontWeight: typography.fontWeight.medium,
   },
   lessonsLeft: {
-  marginTop: 6,
+    marginTop: 6,
 
-  fontSize: 14,
+    fontSize: 14,
 
-  color:
-    colors.textSecondary,
+    color: colors.textSecondary,
 
-  fontWeight: '600',
-},
+    fontWeight: "600",
+  },
+  detailContainer: {
+    marginTop: spacing.md,
+  },
+  sectionTitle: {
+    fontSize: 18,
+
+    fontWeight: "700",
+
+    marginBottom: 12,
+
+    color: colors.textPrimary,
+  },
+  infoCard: {
+    backgroundColor: colors.offWhite,
+    borderRadius: radius.sm,
+    padding: 14,
+    marginBottom: 10,
+  },
 });

@@ -13,15 +13,33 @@ interface Props {
 
 export default function StudentCard({ student, onPress }: Props) {
   return (
-    <TouchableOpacity activeOpacity={0.9} style={styles.card} onPress={onPress}>
+    <TouchableOpacity
+      activeOpacity={0.9}
+      style={[
+        styles.card,
+        {
+          backgroundColor:
+            student.remaining_lessons === 0
+              ? colors.doneBackground
+              : colors.white,
+        },
+      ]}
+      onPress={onPress}
+    >
       <Text style={styles.id}>#{student.id}</Text>
 
       <Text style={styles.name}>
         {student.first_name} {student.last_name}
       </Text>
-      <Text style={styles.nation}>
-        {student.nationality}
-      </Text>
+      <View>
+        {student.remaining_amount === 0 ? (
+          <Text style={styles.completePayment}>الدفع: مكتمل</Text>
+        ) : (
+          <Text style={styles.unCompletePayment}>
+            الدفع: غير مكتمل
+          </Text>
+        )}
+      </View>
     </TouchableOpacity>
   );
 }
@@ -55,7 +73,6 @@ const styles = StyleSheet.create({
 
     fontSize: typography.fontSize.lg,
 
-
     marginBottom: spacing.sm,
   },
 
@@ -65,11 +82,16 @@ const styles = StyleSheet.create({
     fontWeight: typography.fontWeight.medium,
 
     fontSize: typography.fontSize.md,
-
   },
   nation: {
-    color: colors.textSecondary,
+    color: colors.success,
 
     fontSize: typography.fontSize.sm,
+  },
+  completePayment: {
+    color: colors.success
+  },
+  unCompletePayment: {
+    color: colors.error
   }
 });

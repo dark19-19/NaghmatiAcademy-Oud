@@ -7,6 +7,7 @@ export const colors = {
   primaryLight: '#6FA9E6',
   primary: '#3B82C4',
   primaryDark: '#1E5F92',
+  doneBackground: '#e7f3fa',
 
   // Deep Background Accent
   darkEnd: '#0F172A',
@@ -24,11 +25,13 @@ export const colors = {
   successBackground: '#EEF8F1',
   successBorder: '#5FA777',
   successText: '#1D3A28',
+  success: '#4CAF50',
 
   // Error
   errorBackground: '#FDF1F0',
   errorBorder: '#C06B63',
   errorText: '#412220',
+  error: '#F44336',
 
   // Overlay
   overlay: 'rgba(15, 23, 42, 0.4)',

@@ -77,4 +77,28 @@ export class StudentsService {
 
     await this.studentsRepository.deleteStudentWithEverything(id);
   }
+
+ async getStudentLessons(
+  studentId: number
+) {
+  return this.studentsRepository
+    .getStudentLessons(
+      studentId
+    );
+}
+ async getStudentAttendance(
+  studentId: number
+) {
+  return this.studentsRepository
+    .getStudentAttendance(
+      studentId
+    );
+} async getStudentPayments(
+  studentId: number
+) {
+  return this.studentsRepository
+    .getStudentPayments(
+      studentId
+    );
+}
 }

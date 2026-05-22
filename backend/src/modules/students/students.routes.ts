@@ -7,6 +7,20 @@ const router = Router();
 const studentsController =
   new StudentsController();
 
+  router.get(
+  '/:id/lessons',
+  studentsController.getStudentLessons
+);
+
+router.get(
+  '/:id/attendance',
+  studentsController.getStudentAttendance
+);
+router.get(
+  '/:id/payments',
+  studentsController.getStudentPayments
+);
+
 router.post('/', studentsController.create);
 
 router.get('/', studentsController.findAll);
