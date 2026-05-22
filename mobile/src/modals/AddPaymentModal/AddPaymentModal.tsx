@@ -59,7 +59,7 @@ export default function AddPaymentModal({
   useEffect(() => {
     loadStudents();
   }, []);
-  
+
   async function loadStudents() {
     try {
       const data = await getStudents();
@@ -136,6 +136,12 @@ export default function AddPaymentModal({
 
   const formattedDate = paymentDate.toLocaleDateString("ar");
 
+  const isFullyPaid =
+  selectedStudent &&
+  Number(
+    selectedStudent.remaining_amount
+  ) <= 0;
+
   return (
     <Modal
       visible={visible}
@@ -189,12 +195,30 @@ export default function AddPaymentModal({
                 })}
               </View>
 
+              {selectedStudent && (
+                <View style={styles.studentSummary}>
+                  <Text style={styles.summaryText}>
+                    إجمالي المبلغ: {selectedStudent.total_amount}
+                  </Text>
+
+                  <Text style={styles.summaryText}>
+                    المدفوع: {selectedStudent.paid_amount}
+                  </Text>
+
+                  <Text style={styles.summaryText}>
+                    المتبقي: {selectedStudent.remaining_amount}
+                  </Text>
+                </View>
+              )}
+
               <AppInput
                 label="المبلغ"
                 value={amount}
                 onChangeText={setAmount}
-                placeholder="100"
+                placeholder={isFullyPaid ? "الدفع مكتمل" : "100"}
                 keyboardType="numeric"
+                editable={!isFullyPaid}
+                style={isFullyPaid ? { backgroundColor: colors.offWhite } : {backgroundColor: colors.white} }
               />
 
               <Text style={styles.label}>تاريخ الدفع</Text>
@@ -297,7 +321,6 @@ const styles = StyleSheet.create({
   },
 
   title: {
-
     fontSize: typography.fontSize.xl,
 
     fontWeight: typography.fontWeight.bold,
@@ -328,7 +351,6 @@ const styles = StyleSheet.create({
   },
 
   label: {
-
     marginBottom: spacing.sm,
 
     color: colors.textPrimary,
@@ -378,5 +400,24 @@ const styles = StyleSheet.create({
     color: colors.textPrimary,
 
     fontWeight: typography.fontWeight.medium,
+  },
+  studentSummary: {
+    backgroundColor: colors.white,
+
+    borderRadius: 14,
+
+    padding: 14,
+
+    marginBottom: 18,
+  },
+
+  summaryText: {
+    fontSize: 15,
+
+    color: colors.textPrimary,
+
+    marginBottom: 6,
+
+    fontWeight: "600",
   },
 });
