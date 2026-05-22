@@ -1,9 +1,8 @@
 import { StudentsRepository } from './students.repository';
 
 import {
-  CreateStudentDTO,
-  Student,
-  UpdateStudentDTO,
+  CreateStudentDto,
+  UpdateStudentDto,
 } from './students.types';
 
 import {
@@ -20,7 +19,7 @@ export class StudentsService {
   }
 
   async createStudent(
-    data: CreateStudentDTO
+    data: CreateStudentDto
   ): Promise<void> {
     const validatedData =
       createStudentSchema.parse(data);
@@ -34,7 +33,7 @@ export class StudentsService {
     page: number,
     limit: number,
     search?: string
-  ): Promise<Student[]> {
+  ): Promise<any> {
     return this.studentsRepository.findAll(
       page,
       limit,
@@ -44,13 +43,13 @@ export class StudentsService {
 
   async getStudentById(
     id: number
-  ): Promise<Student | undefined> {
+  ): Promise<any> {
     return this.studentsRepository.findById(id);
   }
 
   async updateStudent(
     id: number,
-    data: UpdateStudentDTO
+    data: UpdateStudentDto
   ): Promise<void> {
     const validatedData =
       updateStudentSchema.parse(data);

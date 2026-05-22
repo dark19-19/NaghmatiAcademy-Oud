@@ -5,46 +5,93 @@ import {
 } from '../../database/helpers/sqlite';
 
 import {
-  CreateStudentDTO,
-  Student,
-  UpdateStudentDTO,
+  CreateStudentDto,
+  UpdateStudentDto,
 } from './students.types';
 
 export class StudentsRepository {
-  async create(data: CreateStudentDTO): Promise<void> {
-    const sql = `
-      INSERT INTO students (
-        first_name,
-        last_name,
-        contact_info,
-        location,
-        nationality,
-        total_amount,
-        start_date,
-        lessons_per_week,
-        notes
-      )
-      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
-    `;
-
-    await dbRun(sql, [
+  async create(data: CreateStudentDto): Promise<void> {
+      await dbRun(
+    `
+    INSERT INTO students (
+      first_name,
+      last_name,
+      contact_info,
+      location,
+      nationality,
+      total_amount,
+      total_lessons,
+      remaining_lessons,
+      start_date,
+      lessons_per_week
+    )
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+    `,
+    [
       data.first_name,
       data.last_name,
       data.contact_info,
-      data.location,
-      data.nationality,
+      data.location || null,
+      data.nationality || null,
       data.total_amount,
+      data.total_lessons,
+      data.remaining_lessons,
       data.start_date,
-      data.lessons_per_week,
-      data.notes,
-    ]);
+      data.lessons_per_week
+    ]
+  );
+  /*
+  GET CREATED STUDENT
+  */
+
+  const student =
+    await dbGet<any>(
+      `
+      SELECT id
+      FROM students
+      ORDER BY id DESC
+      LIMIT 1
+      `
+    );
+
+  if (!student) {
+    throw new Error(
+      'Failed to create student'
+    );
+  }
+
+  /*
+  CREATE RECURRING LESSONS
+  */
+
+  for (const lesson of
+    data.lesson_schedules
+  ) {
+    await dbRun(
+      `
+      INSERT INTO lessons (
+        student_id,
+        lesson_day,
+        lesson_time,
+        duration
+      )
+      VALUES (?, ?, ?, ?)
+      `,
+      [
+        student.id,
+        lesson.lesson_day,
+        lesson.lesson_time,
+        lesson.duration,
+      ]
+    );
+  }
   }
 
   async findAll(
     page: number,
     limit: number,
     search?: string
-  ): Promise<Student[]> {
+  ): Promise<any> {
     const offset = (page - 1) * limit;
 
     let sql = `
@@ -77,13 +124,13 @@ export class StudentsRepository {
 
     params.push(limit, offset);
 
-    return dbAll<Student>(sql, params);
+    return dbAll<any>(sql, params);
   }
 
   async findById(
     id: number
-  ): Promise<Student | undefined> {
-    return dbGet<Student>(
+  ): Promise<any> {
+    return dbGet<any>(
       `SELECT * FROM students WHERE id = ?`,
       [id]
     );
@@ -91,7 +138,7 @@ export class StudentsRepository {
 
   async update(
     id: number,
-    data: UpdateStudentDTO
+    data: UpdateStudentDto
   ): Promise<void> {
     const fields = Object.keys(data);
 

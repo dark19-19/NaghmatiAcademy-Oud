@@ -237,7 +237,6 @@ const styles = StyleSheet.create({
     fontSize: typography.fontSize.xl,
     fontWeight: typography.fontWeight.bold,
     color: colors.textPrimary,
-    textAlign: "right",
     marginBottom: spacing.xl,
   },
 

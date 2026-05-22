@@ -19,6 +19,9 @@ export default function StudentCard({ student, onPress }: Props) {
       <Text style={styles.name}>
         {student.first_name} {student.last_name}
       </Text>
+      <Text style={styles.nation}>
+        {student.nationality}
+      </Text>
     </TouchableOpacity>
   );
 }
@@ -52,7 +55,6 @@ const styles = StyleSheet.create({
 
     fontSize: typography.fontSize.lg,
 
-    textAlign: "right",
 
     marginBottom: spacing.sm,
   },
@@ -64,6 +66,10 @@ const styles = StyleSheet.create({
 
     fontSize: typography.fontSize.md,
 
-    textAlign: "right",
   },
+  nation: {
+    color: colors.textSecondary,
+
+    fontSize: typography.fontSize.sm,
+  }
 });

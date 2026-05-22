@@ -11,48 +11,52 @@ import { spacing } from "../../../theme/spacing";
 import AppCard from "../../../components/AppCard/AppCard";
 import App from "../../../../App";
 import { radius } from "../../../theme/radius";
+import {
+  translateDay,
+} from '../../../utils/dayTranslation';
 
 export default function LessonCard({ lesson, onPress }: any) {
+  const studentName = `${lesson.first_name} ${lesson.last_name}`;
 
-  const date = new Date(
-    lesson.lesson_datetime
-  );
+  const lessonSchedule =
+  `${translateDay(
+    lesson.lesson_day
+  )} - ${lesson.lesson_time}`;
 
-  const formattedDate =
-    date.toLocaleDateString('ar');
+  const date = new Date(lesson.lesson_datetime);
 
-  const formattedTime =
-    date.toLocaleTimeString('ar', {
-      hour: '2-digit',
-      minute: '2-digit',
-    });
-    
+  const formattedDate = date.toLocaleDateString("ar");
+
+  const formattedTime = date.toLocaleTimeString("ar", {
+    hour: "2-digit",
+    minute: "2-digit",
+  });
+
   return (
     <TouchableOpacity
       style={styles.card}
       activeOpacity={0.9}
       onPress={() => onPress(lesson)}
     >
-        <Text style={styles.name}>الطالب: #{lesson.student_id} -{' '}
-        {lesson.first_name}{' '}
-        {lesson.last_name}</Text>
-
-        <Text style={styles.info}>التاريخ: {formattedDate}</Text>
-        <Text style={styles.info}>الوقت: {formattedTime}</Text>
-        <Text style={styles.info}>المدة: {lesson.duration} دقيقة</Text>
-
-        <Text
-          style={[
-            styles.status,
-            lesson.status === "completed"
-              ? styles.completed
-              : lesson.status === "cancelled"
-                ? styles.cancelled
-                : styles.scheduled,
-          ]}
-        >
-          {lesson.status}
+      <View>
+        <Text style={styles.name}>
+          #{lesson.student_id} - {studentName}
         </Text>
+
+        <Text style={styles.schedule}>{lessonSchedule}</Text>
+
+        <Text style={styles.duration}>{lesson.duration} دقيقة</Text>
+
+        {lesson.is_completed ? (
+          <View style={styles.completedBadge}>
+            <Text style={styles.completedText}>مكتمل</Text>
+          </View>
+        ) : (
+          <View style={styles.pendingBadge}>
+            <Text style={styles.pendingText}>جاري</Text>
+          </View>
+        )}
+      </View>
     </TouchableOpacity>
   );
 }
@@ -60,18 +64,15 @@ export default function LessonCard({ lesson, onPress }: any) {
 const styles = StyleSheet.create({
   name: {
     fontWeight: "bold",
-    textAlign: "right",
     marginBottom: 5,
   },
 
   info: {
-    textAlign: "right",
     color: colors.textSecondary,
   },
 
   status: {
     marginTop: 10,
-    textAlign: "right",
     fontWeight: "bold",
   },
 
@@ -106,5 +107,52 @@ const styles = StyleSheet.create({
     borderColor: colors.border,
 
     elevation: 2,
+  },
+  schedule: {
+    fontSize: 15,
+
+    marginTop: 6,
+
+    color: colors.textSecondary,
+  },
+
+  duration: {
+    marginTop: 4,
+
+    color: colors.textSecondary,
+  },
+
+  completedBadge: {
+    marginTop: 12,
+
+    alignSelf: "flex-start",
+    paddingHorizontal: 12,
+
+    paddingVertical: 6,
+
+    borderRadius: 999,
+  },
+
+  completedText: {
+    color: colors.successText,
+
+    fontWeight: "700",
+  },
+
+  pendingBadge: {
+    marginTop: 12,
+
+    alignSelf: "flex-start",
+
+    paddingHorizontal: 12,
+
+    paddingVertical: 6,
+
+    borderRadius: 999,
+  },
+
+  pendingText: {
+    color: colors.primaryDark,
+    fontWeight: "700",
   },
 });

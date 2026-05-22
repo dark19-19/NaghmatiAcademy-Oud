@@ -76,7 +76,6 @@ const styles = StyleSheet.create({
   },
 
   student: {
-    textAlign: 'right',
 
     color:
       colors.textPrimary,

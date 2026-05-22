@@ -155,7 +155,6 @@ const styles = StyleSheet.create({
     fontWeight: typography.fontWeight.bold,
     color: colors.textPrimary,
     marginBottom: spacing.lg,
-    textAlign: "right",
   },
 
   fab: {

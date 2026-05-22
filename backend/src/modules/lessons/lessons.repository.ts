@@ -1,75 +1,100 @@
 import { dbAll, dbGet, dbRun } from '../../database/helpers/sqlite';
 import {
-  CreateLessonDTO,
-  UpdateLessonDTO,
+  CreateLessonDto,
+  UpdateLessonDto,
 } from './lessons.types';
 
 export const LessonsRepository = {
-  async create(data: CreateLessonDTO) {
-    const sql = `
-      INSERT INTO lessons (
-        student_id,
-        lesson_datetime,
-        duration,
-        notes
-      ) VALUES (?, ?, ?, ?)
-    `;
-    await dbRun(sql, [ data.student_id,
-      data.lesson_datetime,
+  async create(data: CreateLessonDto) {
+    await dbRun(
+    `
+    INSERT INTO lessons (
+      student_id,
+      lesson_day,
+      lesson_time,
+      duration,
+      notes
+    )
+    VALUES (?, ?, ?, ?, ?)
+    `,
+    [
+      data.student_id,
+      data.lesson_day,
+      data.lesson_time,
       data.duration,
-      data.notes || null
-    ]);
+      data.notes || null,
+    ]
+  );
   },
 
   async findAll() {
-    return dbAll(`
-      SELECT
-        lessons.*,
+return dbAll(`
+    SELECT
+      lessons.*,
 
-        students.first_name,
-        students.last_name
+      students.first_name,
+      students.last_name
 
-      FROM lessons
+    FROM lessons
 
-      INNER JOIN students
-      ON lessons.student_id = students.id
+    INNER JOIN students
+      ON students.id = lessons.student_id
 
-      ORDER BY lesson_datetime ASC
-    `)
+    ORDER BY lessons.id DESC
+  `);
   },
 
   async findById(id: number) {
-    const sql = `SELECT * FROM lessons WHERE id = ?`
-    return dbGet(sql, [id]);
+    return dbGet(
+    `
+    SELECT
+      lessons.*,
+
+      students.first_name,
+      students.last_name
+
+    FROM lessons
+
+    INNER JOIN students
+      ON students.id = lessons.student_id
+
+    WHERE lessons.id = ?
+    `,
+    [id]
+  );
   },
 
-  async update(id: number, data: UpdateLessonDTO) {
+  async update(id: number, data: UpdateLessonDto) {
+await dbRun(
+    `
+    UPDATE lessons
+    SET
+      lesson_day = ?,
+      lesson_time = ?,
+      duration = ?,
+      notes = ?,
+      updated_at = CURRENT_TIMESTAMP
 
-    const fields = Object.keys(data);
-
-    if (!fields.length) {
-      return;
-    }
-
-        const updates = fields
-      .map((field) => `${field} = ?`)
-      .join(', ');
-
-    const values = Object.values(data);
-
-       const sql = `
-      UPDATE lessons
-      SET
-        ${updates},
-        updated_at = CURRENT_TIMESTAMP
-      WHERE id = ?
-    `;
-
-    await dbRun(sql, [...values, id]);
+    WHERE id = ?
+    `,
+    [
+      data.lesson_day,
+      data.lesson_time,
+      data.duration,
+      data.notes || null,
+      id,
+    ]
+  );
   },
 
   async delete(id: number) {
-    return dbRun(`DELETE FROM lessons WHERE id = ?`, [id]);
+    await dbRun(
+    `
+    DELETE FROM lessons
+    WHERE id = ?
+    `,
+    [id]
+  );
   },
 
   async findScheduled() {
@@ -93,25 +118,40 @@ export const LessonsRepository = {
     await dbRun(sql);
   },
 
-  async getTodayLessons() {
+  async getTodayLessons(currentDay: string, weekStartDate: string) {
     const sql = `
     SELECT
       lessons.*,
 
       students.first_name,
-      students.last_name
+      students.last_name,
+
+      CASE
+        WHEN lesson_attendance.id
+        IS NOT NULL
+
+        THEN 1
+
+        ELSE 0
+      END AS is_completed
 
     FROM lessons
 
     INNER JOIN students
       ON students.id = lessons.student_id
 
-    WHERE DATE(lesson_datetime)
-      = DATE('now', 'localtime')
+    LEFT JOIN lesson_attendance
+      ON lesson_attendance.lesson_id
+      = lessons.id
 
-    ORDER BY lesson_datetime ASC
-  `;
+      AND lesson_attendance.week_start_date
+      = ?
 
-  return await dbAll(sql);
+    WHERE lessons.lesson_day = ?
+
+    ORDER BY lessons.lesson_time ASC
+    `
+
+  return await dbAll(sql, [weekStartDate, currentDay]);
   }
 };

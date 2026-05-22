@@ -48,3 +48,21 @@ export async function getTodayLessons() {
   );
   return res.data;
 }
+
+export async function completeLesson(id: number) {
+  const res = await api.post(
+    `/lessons/complete/${id}`
+  );
+  return res.data;
+}
+
+export async function getLessonAttendance(
+  lessonId: number
+) {
+  const res =
+    await api.get(
+      `/lessons/attendance/${lessonId}`
+    );
+
+  return res.data;
+}

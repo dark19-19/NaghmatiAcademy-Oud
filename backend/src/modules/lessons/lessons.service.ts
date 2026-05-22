@@ -1,8 +1,14 @@
 import { LessonsRepository } from './lessons.repository';
-import { CreateLessonDTO, UpdateLessonDTO } from './lessons.types';
+import { CreateLessonDto, UpdateLessonDto } from './lessons.types';
+import { getCurrentDay }
+from '../../utils/getCurrentDay';
+import { dbAll } from '../../database/helpers/sqlite';
+
+import { getWeekStartDate }
+from '../../utils/getWeekStartDate';
 
 export const LessonsService = {
-  async createLesson(data: CreateLessonDTO) {
+  async createLesson(data: CreateLessonDto) {
     return LessonsRepository.create(data);
   },
 
@@ -14,7 +20,7 @@ export const LessonsService = {
     return LessonsRepository.findById(id);
   },
 
-  async updateLesson(id: number, data: UpdateLessonDTO) {
+  async updateLesson(id: number, data: UpdateLessonDto) {
     return LessonsRepository.update(id, data);
   },
 
@@ -45,6 +51,15 @@ export const LessonsService = {
 },
 
 async getTodayLessons() {
-  return LessonsRepository.getTodayLessons();
+  const currentDay =
+    getCurrentDay();
+
+  const weekStartDate =
+    getWeekStartDate();
+
+  return LessonsRepository.getTodayLessons(
+    currentDay,
+    weekStartDate
+  );
 }
 };

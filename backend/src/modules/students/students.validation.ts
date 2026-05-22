@@ -1,4 +1,15 @@
 import { z } from 'zod';
+export const lessonScheduleSchema =
+  z.object({
+    lesson_day:
+      z.string(),
+
+    lesson_time:
+      z.string(),
+
+    duration:
+      z.number().positive(),
+  });
 
 export const createStudentSchema = z.object({
   first_name: z
@@ -22,6 +33,17 @@ export const createStudentSchema = z.object({
   start_date: z.string().optional(),
 
   lessons_per_week: z.number().optional(),
+
+  total_lessons:
+  z.number().positive(),
+
+remaining_lessons:
+  z.number().positive(),
+
+lesson_schedules:
+  z.array(
+    lessonScheduleSchema
+  ),
 
   notes: z.string().optional(),
 });

@@ -150,7 +150,6 @@ const styles = StyleSheet.create({
   },
 
   title: {
-    textAlign: "right",
 
     fontSize: typography.fontSize.xl,
 
@@ -166,7 +165,6 @@ const styles = StyleSheet.create({
   },
 
   label: {
-    textAlign: "right",
 
     color: colors.textSecondary,
 
@@ -174,7 +172,6 @@ const styles = StyleSheet.create({
   },
 
   value: {
-    textAlign: "right",
 
     color: colors.textPrimary,
 
@@ -184,7 +181,6 @@ const styles = StyleSheet.create({
   },
 
   amount: {
-    textAlign: "right",
 
     color: colors.successText,
 

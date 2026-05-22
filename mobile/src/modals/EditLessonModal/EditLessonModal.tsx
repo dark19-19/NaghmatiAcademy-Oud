@@ -8,24 +8,27 @@ import {
   KeyboardAvoidingView,
   Platform,
   Alert,
-} from 'react-native';
+} from "react-native";
+
+import { useEffect, useState } from "react";
+
+import DateTimePicker from "@react-native-community/datetimepicker";
+
+import AppInput from "../../components/AppInput/AppInput";
+import AppButton from "../../components/AppButton/AppButton";
+
+import { updateLesson } from "../../api/lessons";
+
+import { colors } from "../../theme/colors";
+import { spacing } from "../../theme/spacing";
+import { radius } from "../../theme/radius";
+import { typography } from "../../theme/typography";
+
+import AppTimePicker from "../../components/AppTimePicker/AppTimePicker";
 
 import {
-  useEffect,
-  useState,
-} from 'react';
-
-import DateTimePicker from '@react-native-community/datetimepicker';
-
-import AppInput from '../../components/AppInput/AppInput';
-import AppButton from '../../components/AppButton/AppButton';
-
-import { updateLesson } from '../../api/lessons';
-
-import { colors } from '../../theme/colors';
-import { spacing } from '../../theme/spacing';
-import { radius } from '../../theme/radius';
-import { typography } from '../../theme/typography';
+  translateDay,
+} from '../../utils/dayTranslation';
 
 interface Props {
   visible: boolean;
@@ -43,101 +46,101 @@ export default function EditLessonModal({
   onClose,
   onUpdated,
 }: Props) {
-  const [selectedDate, setSelectedDate] =
-    useState(new Date());
 
-  const [duration, setDuration] =
+    if (!lesson) return null;
+  const days = [
+    "Sunday",
+    "Monday",
+    "Tuesday",
+    "Wednesday",
+    "Thursday",
+    "Friday",
+    "Saturday",
+  ];
+
+  const [lessonDay,
+  setLessonDay] =
     useState('');
 
-  const [notes, setNotes] =
+  const [lessonTime,
+  setLessonTime] =
     useState('');
 
-  const [status, setStatus] =
-    useState('scheduled');
+  const [duration,
+  setDuration] =
+    useState('');
 
-  const [loading, setLoading] =
-    useState(false);
+  const [notes,
+  setNotes] =
+    useState('');
 
-  const [showDatePicker, setShowDatePicker] =
-    useState(false);
-
-  const [showTimePicker, setShowTimePicker] =
-    useState(false);
+  const [loading, setLoading] = useState(false);
 
   useEffect(() => {
-    if (lesson) {
-      setSelectedDate(
-        new Date(lesson.lesson_datetime)
-      );
-
-      setDuration(
-        String(lesson.duration)
-      );
-
-      setNotes(lesson.notes || '');
-
-      setStatus(lesson.status);
-    }
-  }, [lesson]);
-
-  async function handleUpdate() {
-    try {
-      if (!duration) {
-        Alert.alert(
-          'خطأ',
-          'يرجى تعبئة مدة الدرس'
-        );
-
-        return;
-      }
-
-      setLoading(true);
-
-      await updateLesson(
-        lesson.id,
-        {
-          lesson_datetime:
-            selectedDate.toISOString(),
-
-          duration:
-            Number(duration),
-
-          notes,
-
-          status,
-        }
-      );
-
-      Alert.alert(
-        'نجاح',
-        'تم تعديل الدرس بنجاح'
-      );
-
-      onUpdated();
-
-      onClose();
-    } catch (err) {
-      console.log(err);
-
-      Alert.alert(
-        'خطأ',
-        'فشل تعديل الدرس'
-      );
-    } finally {
-      setLoading(false);
-    }
+  if (!lesson) {
+    return;
   }
 
-  const formattedDate =
-    selectedDate.toLocaleDateString('ar');
+  setLessonDay(
+    lesson.lesson_day || ''
+  );
 
-  const formattedTime =
-    selectedDate.toLocaleTimeString('ar', {
-      hour: '2-digit',
-      minute: '2-digit',
-    });
+  setLessonTime(
+    lesson.lesson_time || ''
+  );
 
-  if (!lesson) return null;
+  setDuration(
+    String(
+      lesson.duration || ''
+    )
+  );
+
+  setNotes(
+    lesson.notes || ''
+  );
+}, [lesson]);
+
+  async function handleUpdate() {
+  try {
+    setLoading(true);
+
+    await updateLesson(
+      lesson.id,
+      {
+        lesson_day:
+          lessonDay,
+
+        lesson_time:
+          lessonTime,
+
+        duration:
+          Number(duration),
+
+        notes,
+      }
+    );
+
+    Alert.alert(
+      'Success',
+      'Lesson updated successfully'
+    );
+
+    onUpdated();
+
+    onClose();
+  } catch (err) {
+    console.log(err);
+
+    Alert.alert(
+      'Error',
+      'Failed to update lesson'
+    );
+  } finally {
+    setLoading(false);
+  }
+}
+
+
 
   return (
     <Modal
@@ -148,66 +151,63 @@ export default function EditLessonModal({
       statusBarTranslucent
     >
       <View style={styles.overlay}>
-      <KeyboardAvoidingView
-          behavior={Platform.OS === 'ios' ? 'position' : 'padding'}
+        <KeyboardAvoidingView
+          behavior={Platform.OS === "ios" ? "position" : "padding"}
           keyboardVerticalOffset={5}
         >
           <View style={styles.modal}>
             <ScrollView
-              showsVerticalScrollIndicator={
-                false
-              }
+              showsVerticalScrollIndicator={false}
               keyboardShouldPersistTaps="handled"
               keyboardDismissMode="on-drag"
               contentContainerStyle={{
                 paddingBottom: 40,
               }}
             >
-              <Text style={styles.title}>
-                تعديل الدرس
-              </Text>
+              <Text style={styles.title}>تعديل الدرس</Text>
 
               <Text style={styles.student}>
-                #{lesson.student_id} -{' '}
-                {lesson.first_name}{' '}
-                {lesson.last_name}
+                #{lesson.student_id} - {lesson.first_name} {lesson.last_name}
               </Text>
 
-              <Text style={styles.label}>
-                تاريخ الدرس
-              </Text>
+              <Text style={styles.label}>اليوم</Text>
 
-              <TouchableOpacity
-                style={styles.dateButton}
-                onPress={() =>
-                  setShowDatePicker(true)
-                }
-              >
-                <Text style={styles.dateText}>
-                  {formattedDate}
-                </Text>
-              </TouchableOpacity>
+              <View style={styles.daysContainer}>
+                {days.map((day) => (
+                  <TouchableOpacity
+                    key={day}
+                    style={[
+                      styles.dayButton,
 
-              <Text style={styles.label}>
-                وقت الدرس
-              </Text>
+                      lessonDay === day && styles.dayButtonActive,
+                    ]}
+                    onPress={() => setLessonDay(day)}
+                  >
+                    <Text
+                      style={[
+                        styles.dayText,
 
-              <TouchableOpacity
-                style={styles.dateButton}
-                onPress={() =>
-                  setShowTimePicker(true)
-                }
-              >
-                <Text style={styles.dateText}>
-                  {formattedTime}
-                </Text>
-              </TouchableOpacity>
+                        lessonDay === day && styles.dayTextActive,
+                      ]}
+                    >
+                      {translateDay(day)}
+                    </Text>
+                  </TouchableOpacity>
+                ))}
+              </View>
+
+              <AppTimePicker
+                label="الوقت"
+                value={lessonTime}
+                onChange={setLessonTime}
+              />
 
               <AppInput
                 label="مدة الدرس"
                 value={duration}
                 onChangeText={setDuration}
-                placeholder="60"
+                placeholder="30"
+                keyboardType="numeric"
               />
 
               <AppInput
@@ -216,99 +216,14 @@ export default function EditLessonModal({
                 onChangeText={setNotes}
                 placeholder="اختياري"
               />
-
-              <Text style={styles.label}>
-  حالة الدرس
-</Text>
-
-<View style={styles.statusContainer}>
-  <TouchableOpacity
-    style={[
-      styles.statusOption,
-
-      status === 'scheduled' &&
-        styles.activeStatus,
-    ]}
-    onPress={() =>
-      setStatus('scheduled')
-    }
-  >
-    <Text
-      style={[
-        styles.statusText,
-
-        status === 'scheduled' &&
-          styles.activeStatusText,
-      ]}
-    >
-      مجدول
-    </Text>
-  </TouchableOpacity>
-
-  <TouchableOpacity
-    style={[
-      styles.statusOption,
-
-      status === 'completed' &&
-        styles.activeStatus,
-    ]}
-    onPress={() =>
-      setStatus('completed')
-    }
-  >
-    <Text
-      style={[
-        styles.statusText,
-
-        status === 'completed' &&
-          styles.activeStatusText,
-      ]}
-    >
-      مكتمل
-    </Text>
-  </TouchableOpacity>
-
-  <TouchableOpacity
-    style={[
-      styles.statusOption,
-
-      status === 'cancelled' &&
-        styles.activeStatus,
-    ]}
-    onPress={() =>
-      setStatus('cancelled')
-    }
-  >
-    <Text
-      style={[
-        styles.statusText,
-
-        status === 'cancelled' &&
-          styles.activeStatusText,
-      ]}
-    >
-      ملغي
-    </Text>
-  </TouchableOpacity>
-</View>
-
               <View style={styles.buttons}>
-                <TouchableOpacity
-                  style={styles.cancelButton}
-                  onPress={onClose}
-                >
-                  <Text style={styles.cancelText}>
-                    إلغاء
-                  </Text>
+                <TouchableOpacity style={styles.cancelButton} onPress={onClose}>
+                  <Text style={styles.cancelText}>إلغاء</Text>
                 </TouchableOpacity>
 
                 <View style={{ flex: 1 }}>
                   <AppButton
-                    title={
-                      loading
-                        ? 'جاري الحفظ...'
-                        : 'حفظ التعديلات'
-                    }
+                    title={loading ? "جاري الحفظ..." : "حفظ التعديلات"}
                     onPress={handleUpdate}
                   />
                 </View>
@@ -317,56 +232,6 @@ export default function EditLessonModal({
           </View>
         </KeyboardAvoidingView>
       </View>
-
-      {showDatePicker && (
-        <DateTimePicker
-          value={selectedDate}
-          mode="date"
-          display="default"
-          onChange={(event, date) => {
-            setShowDatePicker(false);
-
-            if (date) {
-              const updated =
-                new Date(selectedDate);
-
-              updated.setFullYear(
-                date.getFullYear(),
-                date.getMonth(),
-                date.getDate()
-              );
-
-              setSelectedDate(updated);
-            }
-          }}
-        />
-      )}
-
-      {showTimePicker && (
-        <DateTimePicker
-          value={selectedDate}
-          mode="time"
-          display="default"
-          onChange={(event, date) => {
-            setShowTimePicker(false);
-
-            if (date) {
-              const updated =
-                new Date(selectedDate);
-
-              updated.setHours(
-                date.getHours()
-              );
-
-              updated.setMinutes(
-                date.getMinutes()
-              );
-
-              setSelectedDate(updated);
-            }
-          }}
-        />
-      )}
     </Modal>
   );
 }
@@ -375,23 +240,22 @@ const styles = StyleSheet.create({
   overlay: {
     flex: 1,
     backgroundColor: colors.overlay,
-    justifyContent: 'center',
+    justifyContent: "center",
     padding: spacing.lg,
   },
 
   keyboardContainer: {
-    width: '100%',
+    width: "100%",
   },
 
   modal: {
     backgroundColor: colors.white,
     borderRadius: radius.xl,
     padding: spacing.xl,
-    maxHeight: '90%',
+    maxHeight: "90%",
   },
 
   title: {
-    textAlign: 'right',
     fontSize: typography.fontSize.xl,
     fontWeight: typography.fontWeight.bold,
     color: colors.textPrimary,
@@ -399,14 +263,12 @@ const styles = StyleSheet.create({
   },
 
   student: {
-    textAlign: 'right',
     marginBottom: spacing.xl,
     color: colors.primary,
     fontWeight: typography.fontWeight.bold,
   },
 
   label: {
-    textAlign: 'right',
     marginBottom: spacing.sm,
     color: colors.textPrimary,
   },
@@ -421,12 +283,11 @@ const styles = StyleSheet.create({
   },
 
   dateText: {
-    textAlign: 'right',
     color: colors.textPrimary,
   },
 
   buttons: {
-    flexDirection: 'row-reverse',
+    flexDirection: "row-reverse",
     gap: spacing.md,
     marginTop: spacing.lg,
   },
@@ -436,8 +297,8 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: colors.borderDark,
     borderRadius: radius.md,
-    justifyContent: 'center',
-    alignItems: 'center',
+    justifyContent: "center",
+    alignItems: "center",
   },
 
   cancelText: {
@@ -445,42 +306,76 @@ const styles = StyleSheet.create({
     fontWeight: typography.fontWeight.medium,
   },
   statusContainer: {
-  flexDirection: 'row-reverse',
+    flexDirection: "row-reverse",
 
-  gap: spacing.sm,
+    gap: spacing.sm,
 
-  marginBottom: spacing.lg,
+    marginBottom: spacing.lg,
+  },
+
+  statusOption: {
+    flex: 1,
+
+    borderWidth: 1,
+
+    borderColor: colors.border,
+
+    borderRadius: radius.md,
+
+    paddingVertical: spacing.md,
+
+    alignItems: "center",
+
+    backgroundColor: colors.white,
+  },
+
+  activeStatus: {
+    backgroundColor: colors.primary,
+
+    borderColor: colors.primary,
+  },
+
+  statusText: {
+    color: colors.textPrimary,
+
+    fontWeight: typography.fontWeight.medium,
+  },
+
+  activeStatusText: {
+    color: colors.white,
+  },
+
+  daysContainer: {
+  flexDirection: 'row',
+
+  flexWrap: 'wrap',
+
+  gap: 8,
+
+  marginBottom: 20,
 },
 
-statusOption: {
-  flex: 1,
+dayButton: {
+  paddingHorizontal: 12,
 
-  borderWidth: 1,
+  paddingVertical: 8,
 
-  borderColor: colors.border,
+  borderRadius: 10,
 
-  borderRadius: radius.md,
-
-  paddingVertical: spacing.md,
-
-  alignItems: 'center',
-
-  backgroundColor: colors.white,
 },
 
-activeStatus: {
-  backgroundColor: colors.primary,
-
-  borderColor: colors.primary,
+dayButtonActive: {
+  backgroundColor:
+    colors.primary,
 },
 
-statusText: {
+dayText: {
   color: colors.textPrimary,
-
-  fontWeight: typography.fontWeight.medium,
 },
 
-activeStatusText: {
+dayTextActive: {
   color: colors.white,
+
+  fontWeight: '700',
 },
 });

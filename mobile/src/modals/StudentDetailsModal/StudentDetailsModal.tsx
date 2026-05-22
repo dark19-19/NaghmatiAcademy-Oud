@@ -204,13 +204,11 @@ const styles = StyleSheet.create({
     fontSize: typography.fontSize.sm,
     color: colors.textSecondary,
     marginBottom: spacing.xs,
-    textAlign: "right",
   },
 
   value: {
     fontSize: typography.fontSize.md,
     color: colors.textPrimary,
-    textAlign: "right",
     fontWeight: typography.fontWeight.medium,
   },
 

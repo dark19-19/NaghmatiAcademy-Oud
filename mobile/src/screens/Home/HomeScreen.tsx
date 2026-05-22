@@ -8,7 +8,7 @@ import AppHeader from "../../components/AppHeader/AppHeader";
 
 import LessonCard from "../Lessons/components/LessonCard";
 
-import { autoCompleteLessons, getTodayLessons } from "../../api/lessons";
+import { getTodayLessons } from "../../api/lessons";
 
 import { colors } from "../../theme/colors";
 
@@ -17,6 +17,10 @@ import { spacing } from "../../theme/spacing";
 import { typography } from "../../theme/typography";
 
 import ScreenContainer from "../../components/ScreenContainer/ScreenContainer";
+
+import {
+  autoCompleteLessons,
+} from '../../api/lessons';
 
 export default function HomeScreen() {
   const [todayLessons, setTodayLessons] = useState<any[]>([]);
@@ -35,7 +39,22 @@ export default function HomeScreen() {
     try {
       setLoading(true);
 
-      await autoCompleteLessons();
+      async function initializeHome() {
+  try {
+    setLoading(true);
+
+    await autoCompleteLessons();
+
+    await Promise.all([
+      loadTodayLessons(),
+      loadDashboard(),
+    ]);
+  } catch (err) {
+    console.log(err);
+  } finally {
+    setLoading(false);
+  }
+}
 
       await loadTodayLessons();
     } catch (err) {
@@ -60,9 +79,6 @@ export default function HomeScreen() {
   async function handleRefresh() {
     try {
       setRefreshing(true);
-
-      await autoCompleteLessons();
-
       await loadTodayLessons();
     } catch (err) {
       console.log(err);
@@ -121,7 +137,6 @@ const styles = StyleSheet.create({
   },
 
   title: {
-    textAlign: "right",
 
     fontSize: typography.fontSize.xxl,
 

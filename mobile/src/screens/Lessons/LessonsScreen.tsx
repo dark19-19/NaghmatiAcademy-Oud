@@ -7,6 +7,7 @@ import {
   StyleSheet,
   TouchableOpacity,
   RefreshControl,
+  ScrollView,
 } from "react-native";
 
 import { typography } from "../../theme";
@@ -27,6 +28,55 @@ import Loader from "../../components/Loader/Loader";
 import EditLessonModal from "../../modals/EditLessonModal/EditLessonModal";
 import AppHeader from "../../components/AppHeader/AppHeader";
 import ScreenContainer from "../../components/ScreenContainer/ScreenContainer";
+import {
+  translateDay,
+} from '../../utils/dayTranslation';
+const days = [
+  "All",
+  "Sunday",
+  "Monday",
+  "Tuesday",
+  "Wednesday",
+  "Thursday",
+  "Friday",
+  "Saturday",
+];
+
+function getTodayDay() {
+  const current = new Date().getDay();
+
+  const weekDays = [
+    "Sunday",
+    "Monday",
+    "Tuesday",
+    "Wednesday",
+    "Thursday",
+    "Friday",
+    "Saturday",
+  ];
+
+  return weekDays[current];
+}
+
+function timeToMinutes(time: string) {
+  const [hourPart, minutePart] = time.split(":");
+
+  let hour = Number(hourPart);
+
+  const minute = Number(minutePart.slice(0, 2));
+
+  const suffix = minutePart.slice(3).trim();
+
+  if (suffix === "PM" && hour !== 12) {
+    hour += 12;
+  }
+
+  if (suffix === "AM" && hour === 12) {
+    hour = 0;
+  }
+
+  return hour * 60 + minute;
+}
 
 export default function LessonsScreen() {
   const [lessons, setLessons] = useState<any[]>([]);
@@ -38,6 +88,9 @@ export default function LessonsScreen() {
   const [selectedLesson, setSelectedLesson] = useState<any>(null);
 
   const [refreshing, setRefreshing] = useState(false);
+
+  const [selectedDay, setSelectedDay] = useState(getTodayDay());
+
   async function handleRefresh() {
     try {
       setRefreshing(true);
@@ -72,11 +125,53 @@ export default function LessonsScreen() {
     loadLessons();
   }, []);
 
+  const filteredLessons = lessons
+    .filter((lesson) => {
+      if (selectedDay === "All") {
+        return true;
+      }
+
+      return lesson.lesson_day === selectedDay;
+    })
+    .sort((a, b) => {
+      return timeToMinutes(a.lesson_time) - timeToMinutes(b.lesson_time);
+    });
+
   return (
     <ScreenContainer>
       <SafeAreaView style={styles.container} edges={["top"]}>
         <AppHeader />
         <Text style={styles.title}>الدروس</Text>
+
+        <View>
+          <ScrollView
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          contentContainerStyle={styles.daysFilter}
+        >
+          {days.map((day) => (
+            <TouchableOpacity
+              key={day}
+              style={[
+                styles.dayFilterButton,
+
+                selectedDay === day && styles.dayFilterActive,
+              ]}
+              onPress={() => setSelectedDay(day)}
+            >
+              <Text
+                style={[
+                  styles.dayFilterText,
+
+                  selectedDay === day && styles.dayFilterTextActive,
+                ]}
+              >
+                {day === "All" ? "All" : translateDay(day)}
+              </Text>
+            </TouchableOpacity>
+          ))}
+        </ScrollView>
+        </View>
 
         {loading ? (
           <Loader />
@@ -92,7 +187,7 @@ export default function LessonsScreen() {
                 tintColor={colors.primary}
               />
             }
-            data={lessons}
+            data={filteredLessons}
             keyExtractor={(item) => item.id.toString()}
             numColumns={2}
             columnWrapperStyle={styles.row}
@@ -107,6 +202,11 @@ export default function LessonsScreen() {
               />
             )}
             showsVerticalScrollIndicator={false}
+            ListEmptyComponent={
+              <View style={styles.emptyContainer}>
+                <Text style={styles.emptyText}>No lessons found</Text>
+              </View>
+            }
           />
         )}
         <TouchableOpacity
@@ -153,12 +253,7 @@ const styles = StyleSheet.create({
     fontWeight: typography.fontWeight.bold,
     color: colors.textPrimary,
     marginBottom: spacing.lg,
-    textAlign: "right",
   },
-
-  // list: {
-  //   paddingBottom: 100,
-  // },
   fab: {
     position: "absolute",
     left: spacing.lg,
@@ -192,4 +287,54 @@ const styles = StyleSheet.create({
     justifyContent: "space-between",
     gap: spacing.md,
   },
+
+  daysFilter: {
+    paddingBottom: 14,
+
+    alignItems: "center",
+  },
+
+  dayFilterButton: {
+    paddingHorizontal: 16,
+
+    paddingVertical: 10,
+
+    borderRadius: 999,
+    borderWidth: 1,
+    borderColor: colors.border,
+
+    backgroundColor: colors.white,
+    marginRight: 10,
+  },
+
+  dayFilterActive: {
+    backgroundColor: colors.primary,
+    borderColor: colors.primary,
+  },
+
+  dayFilterText: {
+    color: colors.textPrimary,
+
+    fontWeight: "600",
+  },
+
+  dayFilterTextActive: {
+    color: colors.white,
+  },
+  emptyContainer: {
+  flex: 1,
+
+  justifyContent: 'center',
+
+  alignItems: 'center',
+
+  paddingTop: 80,
+},
+
+emptyText: {
+  fontSize: 16,
+
+  color:
+    colors.textSecondary,
+},
 });

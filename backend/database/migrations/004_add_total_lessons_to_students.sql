@@ -1,0 +1,2 @@
+
+ALTER TABLE students ADD COLUMN total_lessons INTEGER DEFAULT 0

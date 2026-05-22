@@ -1,57 +1,51 @@
-export interface Student {
-  id: number;
+export interface LessonScheduleDto {
+  lesson_day: string;
 
+  lesson_time: string;
+
+  duration: number;
+}
+
+export interface CreateStudentDto {
   first_name: string;
+
   last_name: string;
 
-  contact_info?: string;
+  contact_info: string;
+
   location?: string;
+
   nationality?: string;
 
   total_amount: number;
 
-  start_date?: string;
+  total_lessons: number;
+
+  remaining_lessons: number;
 
   lessons_per_week?: number;
+  start_date: string;
 
-  notes?: string;
-
-  is_active: number;
-
-  created_at: string;
-  updated_at: string;
+  lesson_schedules:
+    LessonScheduleDto[];
 }
 
-export interface CreateStudentDTO {
-  first_name: string;
-  last_name: string;
-
-  contact_info?: string;
-  location?: string;
-  nationality?: string;
-
-  total_amount: number;
-
-  start_date?: string;
-
-  lessons_per_week?: number;
-
-  notes?: string;
-}
-
-export interface UpdateStudentDTO {
+export interface UpdateStudentDto {
   first_name?: string;
+
   last_name?: string;
 
   contact_info?: string;
+
   location?: string;
+
   nationality?: string;
 
   total_amount?: number;
 
-  start_date?: string;
+  total_lessons?: number;
 
+  remaining_lessons?: number;
   lessons_per_week?: number;
-
-  notes?: string;
+  start_date?: string;
 }

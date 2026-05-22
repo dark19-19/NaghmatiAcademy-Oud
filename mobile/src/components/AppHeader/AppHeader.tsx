@@ -44,8 +44,9 @@ const styles = StyleSheet.create({
 
     alignItems: 'center',
 
-    justifyContent: 'flex-end',
+    justifyContent: "flex-end",
 
+    textAlign: 'left',
     gap: spacing.sm,
   },
 

@@ -53,15 +53,19 @@ async getTodayLessons(
   res: Response
 ) {
   try {
-    const data =
-      await LessonsService.getTodayLessons();
-    res.json(data);
+    const lessons =
+      await LessonsService
+        .getTodayLessons();
+
+    return res.json({
+      lessons,
+    });
   } catch (err) {
     console.log(err);
 
     return res.status(500).json({
       message:
-        'Failed to fetch today\'s lessons',
+        'Failed to fetch today lessons',
     });
   }
 }

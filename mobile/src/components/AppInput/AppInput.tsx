@@ -55,7 +55,6 @@ const styles = StyleSheet.create({
   },
 
   label: {
-    textAlign: 'right',
 
     marginBottom: spacing.sm,
 

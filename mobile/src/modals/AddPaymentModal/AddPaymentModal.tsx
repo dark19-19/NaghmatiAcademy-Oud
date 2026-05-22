@@ -292,13 +292,11 @@ const styles = StyleSheet.create({
   },
 
   studentName: {
-    textAlign: "right",
     color: colors.textPrimary,
     fontWeight: typography.fontWeight.medium,
   },
 
   title: {
-    textAlign: "right",
 
     fontSize: typography.fontSize.xl,
 
@@ -326,13 +324,10 @@ const styles = StyleSheet.create({
   },
 
   studentText: {
-    textAlign: "right",
-
     color: colors.textPrimary,
   },
 
   label: {
-    textAlign: "right",
 
     marginBottom: spacing.sm,
 
@@ -354,8 +349,6 @@ const styles = StyleSheet.create({
   },
 
   dateText: {
-    textAlign: "right",
-
     color: colors.textPrimary,
   },
 

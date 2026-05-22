@@ -6,12 +6,25 @@ import {
   updateLessonSchema,
 } from './lessons.validation';
 
+import * as attendanceController
+from './attendance.controller';
+
 const router = Router();
 
+router.post(
+  '/complete/:id',
+  attendanceController.completeLesson
+);
+
 router.get('/today', LessonsController.getTodayLessons);
-router.patch(
+router.post(
   '/auto-complete',
-  LessonsController.autoCompleteLessons
+  attendanceController.autoCompleteLessons
+);
+
+router.get(
+  '/attendance/:id',
+  attendanceController.getLessonAttendance
 );
 
 router.post(

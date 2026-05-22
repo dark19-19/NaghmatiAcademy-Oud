@@ -23,6 +23,10 @@ import { spacing } from "../../theme/spacing";
 import { radius } from "../../theme/radius";
 import { typography } from "../../theme/typography";
 
+import AppTimePicker from "../../components/AppTimePicker/AppTimePicker";
+import {
+  translateDay,
+} from '../../utils/dayTranslation';
 interface Props {
   visible: boolean;
   onClose: () => void;
@@ -51,6 +55,33 @@ export default function AddStudentModal({
   const [lessonsPerWeek, setLessonsPerWeek] = useState("");
 
   const [notes, setNotes] = useState("");
+
+  const [totalLessons, setTotalLessons] = useState("");
+
+
+  const [lessonSchedules, setLessonSchedules] = useState<any[]>([]);
+
+  function handleWeeklyLessonsChange(value: string) {
+    setLessonsPerWeek(value);
+
+    const count = Number(value);
+
+    if (isNaN(count) || count <= 0) {
+      setLessonSchedules([]);
+
+      return;
+    }
+
+    const schedules = Array.from({ length: count }, () => ({
+      lesson_day: "Sunday",
+
+      lesson_time: "",
+
+      duration: "30",
+    }));
+
+    setLessonSchedules(schedules);
+  }
 
   async function handleSubmit() {
     try {
@@ -82,11 +113,20 @@ export default function AddStudentModal({
 
         total_amount: parsedAmount,
 
-        lessons_per_week: lessonsPerWeek.trim()
-          ? Number(lessonsPerWeek)
-          : undefined,
-
+        
         notes: notes.trim() || undefined,
+        total_lessons: Number(totalLessons),
+        
+        lessons_per_week: Number(lessonsPerWeek),
+        remaining_lessons: Number(totalLessons),
+
+        lesson_schedules: lessonSchedules.map((lesson) => ({
+          lesson_day: lesson.lesson_day,
+
+          lesson_time: lesson.lesson_time,
+
+          duration: Number(lesson.duration),
+        })),
       });
 
       Alert.alert("نجاح", "تم إضافة الطالب بنجاح");
@@ -118,6 +158,16 @@ export default function AddStudentModal({
     setLessonsPerWeek("");
     setNotes("");
   }
+
+  const days = [
+    "Sunday",
+    "Monday",
+    "Tuesday",
+    "Wednesday",
+    "Thursday",
+    "Friday",
+    "Saturday",
+  ];
 
   return (
     <Modal
@@ -174,16 +224,94 @@ export default function AddStudentModal({
                 label="المبلغ الكلي *"
                 value={totalAmount}
                 onChangeText={setTotalAmount}
-                placeholder="500"
+                placeholder="200"
+                keyboardType="numeric"
+              />
+
+              <AppInput label="ملاحظات" value={notes} onChangeText={setNotes} />
+
+              <AppInput
+                label="إجمالي الدروس"
+                value={totalLessons}
+                onChangeText={setTotalLessons}
+                keyboardType="numeric"
               />
 
               <AppInput
                 label="عدد الدروس أسبوعياً"
                 value={lessonsPerWeek}
-                onChangeText={setLessonsPerWeek}
+                onChangeText={handleWeeklyLessonsChange}
+                keyboardType="numeric"
               />
 
-              <AppInput label="ملاحظات" value={notes} onChangeText={setNotes} />
+              {lessonSchedules.map((lesson, index) => (
+                <View key={index} style={styles.lessonCard}>
+                  <Text style={styles.lessonTitle}>الدرس {index + 1}</Text>
+
+                  {/* DAY */}
+
+                  <Text style={styles.label}>اليوم</Text>
+
+                  <View style={styles.daysContainer}>
+                    {days.map((day) => (
+                      <TouchableOpacity
+                        key={day}
+                        style={[
+                          styles.dayButton,
+
+                          lesson.lesson_day === day && styles.dayButtonActive,
+                        ]}
+                        onPress={() => {
+                          const updated = [...lessonSchedules];
+
+                          updated[index].lesson_day = day;
+
+                          setLessonSchedules(updated);
+                        }}
+                      >
+                        <Text
+                          style={[
+                            styles.dayText,
+
+                            lesson.lesson_day === day && styles.dayTextActive,
+                          ]}
+                        >
+                          {translateDay(day)}
+                        </Text>
+                      </TouchableOpacity>
+                    ))}
+                  </View>
+
+                  {/* TIME */}
+
+                  <AppTimePicker
+                    label="الوقت"
+                    value={lesson.lesson_time}
+                    onChange={(value) => {
+                      const updated = [...lessonSchedules];
+
+                      updated[index].lesson_time = value;
+
+                      setLessonSchedules(updated);
+                    }}
+                  />
+
+                  {/* DURATION */}
+
+                  <AppInput
+                    label="المدة بالدقائق"
+                    value={lesson.duration}
+                    onChangeText={(text) => {
+                      const updated = [...lessonSchedules];
+
+                      updated[index].duration = text;
+
+                      setLessonSchedules(updated);
+                    }}
+                    keyboardType="numeric"
+                  />
+                </View>
+              ))}
 
               <View style={styles.buttons}>
                 <TouchableOpacity style={styles.cancelButton} onPress={onClose}>
@@ -225,7 +353,6 @@ const styles = StyleSheet.create({
     fontSize: typography.fontSize.xl,
     fontWeight: typography.fontWeight.bold,
     color: colors.textPrimary,
-    textAlign: "right",
     marginBottom: spacing.lg,
   },
 
@@ -249,5 +376,61 @@ const styles = StyleSheet.create({
   cancelText: {
     color: colors.textPrimary,
     fontWeight: typography.fontWeight.medium,
+  },
+  lessonCard: {
+    borderWidth: 1,
+
+    borderColor: colors.border,
+
+    borderRadius: 12,
+
+    padding: 16,
+
+    marginBottom: 20,
+  },
+
+  lessonTitle: {
+    fontSize: 18,
+
+    fontWeight: "700",
+
+    marginBottom: 16,
+  },
+
+  daysContainer: {
+    flexDirection: "row",
+
+    flexWrap: "wrap",
+
+    gap: 8,
+
+    marginBottom: 16,
+  },
+
+  dayButton: {
+    paddingHorizontal: 12,
+
+    paddingVertical: 8,
+
+    borderRadius: 10,
+  },
+
+  dayButtonActive: {
+    backgroundColor: colors.primary,
+  },
+
+  dayText: {},
+
+  dayTextActive: {
+    color: colors.white,
+
+    fontWeight: "700",
+  },
+  label: {
+    marginBottom: spacing.sm,
+
+    color: colors.textPrimary,
+
+    fontSize: typography.fontSize.md,
   },
 });

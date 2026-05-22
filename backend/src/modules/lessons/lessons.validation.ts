@@ -1,32 +1,51 @@
 import { z } from 'zod';
 
-export const createLessonSchema = z.object({
-  student_id: z.coerce.number().int().positive(),
+const days = [
+  'Sunday',
+  'Monday',
+  'Tuesday',
+  'Wednesday',
+  'Thursday',
+  'Friday',
+  'Saturday',
+];
 
-  lesson_datetime: z
-    .string()
-    .refine((val) => !isNaN(Date.parse(val)), {
-      message: 'Invalid date format',
-    }),
+export const createLessonSchema =
+  z.object({
+    student_id:
+      z.number(),
 
-  duration: z.coerce.number().int().positive(),
+    lesson_day:
+      z.enum(days as [string, ...string[]]),
 
-  notes: z.string().optional(),
-});
+    lesson_time:
+      z.string().min(1),
 
-export const updateLessonSchema = z.object({
-  lesson_datetime: z
-    .string()
-    .refine((val) => !isNaN(Date.parse(val)), {
-      message: 'Invalid date format',
-    })
-    .optional(),
+    duration:
+      z.number().positive(),
 
-  duration: z.number().int().positive().optional(),
+    notes:
+      z.string()
+        .optional(),
+  });
 
-  status: z
-    .enum(['scheduled', 'completed', 'cancelled'])
-    .optional(),
+export const updateLessonSchema =
+  z.object({
+    lesson_day:
+      z.enum(days as [string, ...string[]])
+        .optional(),
 
-  notes: z.string().optional(),
-});
+    lesson_time:
+      z.string()
+        .min(1)
+        .optional(),
+
+    duration:
+      z.number()
+        .positive()
+        .optional(),
+
+    notes:
+      z.string()
+        .optional(),
+  });
