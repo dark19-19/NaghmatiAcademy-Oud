@@ -26,12 +26,14 @@ export const colors = {
   successBorder: '#5FA777',
   successText: '#1D3A28',
   success: '#4CAF50',
+  successFlutter: '#A5D6A7',
 
   // Error
   errorBackground: '#FDF1F0',
   errorBorder: '#C06B63',
   errorText: '#412220',
   error: '#F44336',
+  errorFlutter: "#EF9A9A",
 
   // Overlay
   overlay: 'rgba(15, 23, 42, 0.4)',

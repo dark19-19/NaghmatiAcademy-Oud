@@ -28,9 +28,8 @@ import Loader from "../../components/Loader/Loader";
 import EditLessonModal from "../../modals/EditLessonModal/EditLessonModal";
 import AppHeader from "../../components/AppHeader/AppHeader";
 import ScreenContainer from "../../components/ScreenContainer/ScreenContainer";
-import {
-  translateDay,
-} from '../../utils/dayTranslation';
+import { translateDay } from "../../utils/dayTranslation";
+import AppButton from "../../components/AppButton/AppButton";
 const days = [
   "All",
   "Sunday",
@@ -141,36 +140,39 @@ export default function LessonsScreen() {
     <ScreenContainer>
       <SafeAreaView style={styles.container} edges={["top"]}>
         <AppHeader />
-        <Text style={styles.title}>الدروس</Text>
+        <View style={styles.heading}>
+          <Text style={styles.title}>الطلاب</Text>
+          <AppButton title="إضافة" onPress={() => setModalVisible(true)} />
+        </View>
 
         <View>
           <ScrollView
-          horizontal
-          showsHorizontalScrollIndicator={false}
-          contentContainerStyle={styles.daysFilter}
-        >
-          {days.map((day) => (
-            <TouchableOpacity
-              key={day}
-              style={[
-                styles.dayFilterButton,
-
-                selectedDay === day && styles.dayFilterActive,
-              ]}
-              onPress={() => setSelectedDay(day)}
-            >
-              <Text
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            contentContainerStyle={styles.daysFilter}
+          >
+            {days.map((day) => (
+              <TouchableOpacity
+                key={day}
                 style={[
-                  styles.dayFilterText,
+                  styles.dayFilterButton,
 
-                  selectedDay === day && styles.dayFilterTextActive,
+                  selectedDay === day && styles.dayFilterActive,
                 ]}
+                onPress={() => setSelectedDay(day)}
               >
-                {day === "All" ? "All" : translateDay(day)}
-              </Text>
-            </TouchableOpacity>
-          ))}
-        </ScrollView>
+                <Text
+                  style={[
+                    styles.dayFilterText,
+
+                    selectedDay === day && styles.dayFilterTextActive,
+                  ]}
+                >
+                  {day === "All" ? "All" : translateDay(day)}
+                </Text>
+              </TouchableOpacity>
+            ))}
+          </ScrollView>
         </View>
 
         {loading ? (
@@ -209,12 +211,6 @@ export default function LessonsScreen() {
             }
           />
         )}
-        <TouchableOpacity
-          style={styles.fab}
-          onPress={() => setModalVisible(true)}
-        >
-          <Text style={styles.fabText}>+</Text>
-        </TouchableOpacity>
         <AddLessonModal
           visible={modalVisible}
           onClose={() => setModalVisible(false)}
@@ -246,6 +242,13 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     padding: spacing.md,
+    paddingBottom: 70
+  },
+    heading: {
+    display: "flex",
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
   },
 
   title: {
@@ -253,35 +256,6 @@ const styles = StyleSheet.create({
     fontWeight: typography.fontWeight.bold,
     color: colors.textPrimary,
     marginBottom: spacing.lg,
-  },
-  fab: {
-    position: "absolute",
-    left: spacing.lg,
-    bottom: spacing.xl,
-
-    width: 60,
-    height: 60,
-
-    borderRadius: 30,
-
-    backgroundColor: colors.primaryDark,
-
-    justifyContent: "center",
-    alignItems: "center",
-
-    shadowColor: "#000",
-    shadowOffset: {
-      width: 0,
-      height: 4,
-    },
-    shadowOpacity: 0.2,
-    shadowRadius: 6,
-    elevation: 5,
-  },
-  fabText: {
-    color: colors.white,
-    fontSize: 30,
-    fontWeight: typography.fontWeight.bold,
   },
   row: {
     justifyContent: "space-between",
@@ -322,19 +296,18 @@ const styles = StyleSheet.create({
     color: colors.white,
   },
   emptyContainer: {
-  flex: 1,
+    flex: 1,
 
-  justifyContent: 'center',
+    justifyContent: "center",
 
-  alignItems: 'center',
+    alignItems: "center",
 
-  paddingTop: 80,
-},
+    paddingTop: 80,
+  },
 
-emptyText: {
-  fontSize: 16,
+  emptyText: {
+    fontSize: 16,
 
-  color:
-    colors.textSecondary,
-},
+    color: colors.textSecondary,
+  },
 });

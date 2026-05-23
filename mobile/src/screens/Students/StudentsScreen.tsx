@@ -31,6 +31,7 @@ import { typography } from "../../theme/typography";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 import AppHeader from "../../components/AppHeader/AppHeader";
+import AppButton from "../../components/AppButton/AppButton";
 
 export default function StudentsScreen() {
   const [students, setStudents] = useState<Student[]>([]);
@@ -81,7 +82,10 @@ export default function StudentsScreen() {
     <ScreenContainer>
       <SafeAreaView style={styles.container} edges={["top"]}>
         <AppHeader />
-        <Text style={styles.title}>الطلاب</Text>
+        <View style={styles.heading}>
+          <Text style={styles.title}>الطلاب</Text>
+          <AppButton title="إضافة" onPress={() => setModalVisible(true)} />
+        </View>
 
         <AppInput
           value={search}
@@ -120,13 +124,6 @@ export default function StudentsScreen() {
             showsVerticalScrollIndicator={false}
           />
         )}
-
-        <TouchableOpacity
-          style={styles.fab}
-          onPress={() => setModalVisible(true)}
-        >
-          <Text style={styles.fabText}>+</Text>
-        </TouchableOpacity>
       </SafeAreaView>
       <AddStudentModal
         visible={modalVisible}
@@ -148,6 +145,13 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     padding: spacing.md,
+    paddingBottom: 70,
+  },
+  heading: {
+    display: "flex",
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
   },
 
   title: {
@@ -158,28 +162,7 @@ const styles = StyleSheet.create({
   },
 
   fab: {
-    position: "absolute",
-    left: spacing.lg,
-    bottom: spacing.xl,
-
-    width: 60,
-    height: 60,
-
-    borderRadius: 30,
-
-    backgroundColor: colors.primaryDark,
-
-    justifyContent: "center",
-    alignItems: "center",
-
-    shadowColor: "#000",
-    shadowOffset: {
-      width: 0,
-      height: 4,
-    },
-    shadowOpacity: 0.2,
-    shadowRadius: 6,
-    elevation: 5,
+    padding: 10
   },
 
   fabText: {

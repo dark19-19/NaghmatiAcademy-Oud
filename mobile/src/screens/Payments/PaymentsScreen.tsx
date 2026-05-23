@@ -14,9 +14,6 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { getPayments } from "../../api/payments";
 
 import PaymentCard from "./components/PaymentCard";
-
-import AppButton from "../../components/AppButton/AppButton";
-
 import AddPaymentModal from "../../modals/AddPaymentModal/AddPaymentModal";
 
 import PaymentDetailsModal from "../../modals/PaymentDetailsModal/PaymentDetailsModal";
@@ -31,6 +28,7 @@ import { typography } from "../../theme/typography";
 
 import AppHeader from "../../components/AppHeader/AppHeader";
 import ScreenContainer from "../../components/ScreenContainer/ScreenContainer";
+import AppButton from "../../components/AppButton/AppButton";
 
 export default function PaymentsScreen() {
   const [payments, setPayments] = useState<any[]>([]);
@@ -79,7 +77,10 @@ export default function PaymentsScreen() {
     <ScreenContainer>
       <SafeAreaView style={styles.container} edges={["top"]}>
         <AppHeader />
-        <Text style={styles.title}>المدفوعات</Text>
+        <View style={styles.heading}>
+          <Text style={styles.title}>المدفوعات</Text>
+          <AppButton title="إضافة" onPress={() => setAddVisible(true)} />
+        </View>
 
         <FlatList
           data={payments}
@@ -106,12 +107,6 @@ export default function PaymentsScreen() {
           }
           ListEmptyComponent={<Text style={styles.empty}>لا توجد مدفوعات</Text>}
         />
-        <TouchableOpacity
-          style={styles.fab}
-          onPress={() => setAddVisible(true)}
-        >
-          <Text style={styles.fabText}>+</Text>
-        </TouchableOpacity>
 
         <AddPaymentModal
           visible={addVisible}
@@ -146,6 +141,13 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     padding: spacing.md,
+    paddingBottom: 70
+  },
+  heading: {
+    display: "flex",
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
   },
   title: {
     fontSize: typography.fontSize.xl,
@@ -159,36 +161,6 @@ const styles = StyleSheet.create({
     marginTop: 40,
 
     color: colors.textSecondary,
-  },
-  fab: {
-    position: "absolute",
-    left: spacing.lg,
-    bottom: spacing.xl,
-
-    width: 60,
-    height: 60,
-
-    borderRadius: 30,
-
-    backgroundColor: colors.primaryDark,
-
-    justifyContent: "center",
-    alignItems: "center",
-
-    shadowColor: "#000",
-    shadowOffset: {
-      width: 0,
-      height: 4,
-    },
-    shadowOpacity: 0.2,
-    shadowRadius: 6,
-    elevation: 5,
-  },
-
-  fabText: {
-    color: colors.white,
-    fontSize: 30,
-    fontWeight: typography.fontWeight.bold,
   },
   row: {
     justifyContent: "space-between",

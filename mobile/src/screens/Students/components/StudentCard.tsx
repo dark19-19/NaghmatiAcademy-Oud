@@ -1,9 +1,10 @@
-import { TouchableOpacity, Text, StyleSheet, View } from "react-native";
+import { TouchableOpacity, Text, StyleSheet, View, Animated } from "react-native";
 
 import { colors } from "../../../theme/colors";
 import { spacing } from "../../../theme/spacing";
 import { radius } from "../../../theme/radius";
 import { typography } from "../../../theme/typography";
+import { useEffect, useRef } from "react";
 
 interface Props {
   student: any;
@@ -12,6 +13,35 @@ interface Props {
 }
 
 export default function StudentCard({ student, onPress }: Props) {
+
+  const opacity =
+  useRef(
+    new Animated.Value(1)
+  ).current;
+
+useEffect(() => {
+  Animated.loop(
+    Animated.sequence([
+      Animated.timing(
+        opacity,
+        {
+          toValue: 0,
+          duration: 1000,
+          useNativeDriver: true,
+        }
+      ),
+
+      Animated.timing(
+        opacity,
+        {
+          toValue: 1,
+          duration: 1000,
+          useNativeDriver: true,
+        }
+      ),
+    ])
+  ).start();
+}, []);
   return (
     <TouchableOpacity
       activeOpacity={0.9}
@@ -31,15 +61,9 @@ export default function StudentCard({ student, onPress }: Props) {
       <Text style={styles.name}>
         {student.first_name} {student.last_name}
       </Text>
-      <View>
-        {student.remaining_amount === 0 ? (
-          <Text style={styles.completePayment}>الدفع: مكتمل</Text>
-        ) : (
-          <Text style={styles.unCompletePayment}>
-            الدفع: غير مكتمل
-          </Text>
-        )}
-      </View>
+      <Animated.View style={[styles.paymentMark, {backgroundColor: student.remaining_amount === 0 ? colors.success : colors.error}, {opacity}]}>
+        <Text> </Text>
+      </Animated.View>
     </TouchableOpacity>
   );
 }
@@ -64,6 +88,7 @@ const styles = StyleSheet.create({
     borderColor: colors.border,
 
     elevation: 2,
+    position: "relative",
   },
 
   id: {
@@ -88,10 +113,16 @@ const styles = StyleSheet.create({
 
     fontSize: typography.fontSize.sm,
   },
-  completePayment: {
-    color: colors.success
+  paymentMark: {
+    position: "absolute",
+    width: 10,
+    height: 10,
+    borderRadius: 10,
+    top: 10,
+    right: 10,
   },
-  unCompletePayment: {
-    color: colors.error
-  }
+
+  
 });
+
+

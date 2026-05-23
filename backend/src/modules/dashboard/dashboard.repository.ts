@@ -32,7 +32,7 @@ export async function getStudentsNearFinish() {
 
     WHERE
       remaining_lessons IS NOT NULL
-      AND remaining_lessons <= 3
+      AND remaining_lessons <= 3 AND remaining_lessons > 0
 
     ORDER BY remaining_lessons ASC
     `

@@ -1,6 +1,13 @@
 import React, { useCallback, useEffect, useState } from "react";
 
-import { View, Text, FlatList, RefreshControl, ScrollView, StyleSheet } from "react-native";
+import {
+  View,
+  Text,
+  FlatList,
+  RefreshControl,
+  ScrollView,
+  StyleSheet,
+} from "react-native";
 
 import { useFocusEffect } from "@react-navigation/native";
 
@@ -14,10 +21,13 @@ import { getDashboard } from "../../api/dashboard";
 
 import { translateDay } from "../../utils/dayTranslation";
 
-import {colors} from "../../theme/colors";
+import { colors } from "../../theme/colors";
 import ScreenContainer from "../../components/ScreenContainer/ScreenContainer";
 import { SafeAreaView } from "react-native-safe-area-context";
-import {autoCompleteLessons} from "../../api/lessons";
+import { autoCompleteLessons } from "../../api/lessons";
+import { spacing, radius } from "../../theme";
+import LessonDetailsModal from "../../modals/LessonDetailsModal/LessonDetailsModal";
+import EditLessonModal from "../../modals/EditLessonModal/EditLessonModal";
 
 type Lesson = {
   id: number;
@@ -73,6 +83,15 @@ export default function HomeScreen() {
   const [refreshing, setRefreshing] = useState(false);
 
   const [loading, setLoading] = useState(true);
+
+  const [selectedLesson,
+  setSelectedLesson] =
+    useState<any>(null);
+
+const [detailsVisible,
+  setDetailsVisible] =
+    useState(false);
+    const [editVisible, setEditVisible] = useState(false);
 
   /*
   LOAD TODAY LESSONS
@@ -150,10 +169,27 @@ export default function HomeScreen() {
   /*
   RENDER LESSON
   */
+function renderLesson({
+  item,
+}: {
+  item: Lesson;
+}) {
+  return (
+    <LessonCard
+      lesson={item}
 
-  function renderLesson({ item }: { item: Lesson }) {
-    return <LessonCard lesson={item} />;
-  }
+      onPress={() => {
+        setSelectedLesson(
+          item
+        );
+
+        setDetailsVisible(
+          true
+        );
+      }}
+    />
+  );
+}
 
   /*
   UI
@@ -162,100 +198,101 @@ export default function HomeScreen() {
   return (
     <ScreenContainer>
       <SafeAreaView style={styles.container} edges={["top"]}>
-    <View style={styles.container}>
-      <AppHeader />
+        <View style={styles.container}>
+          <AppHeader />
 
-      <FlatList
-        data={todayLessons}
-        keyExtractor={(item) => item.id.toString()}
-        renderItem={renderLesson}
-        showsVerticalScrollIndicator={false}
-        refreshControl={
-          <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
-        }
-        ListHeaderComponent={
-          <View>
-            {/*
+          <FlatList
+            data={todayLessons}
+            keyExtractor={(item) => item.id.toString()}
+            renderItem={renderLesson}
+            showsVerticalScrollIndicator={false}
+            refreshControl={
+              <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
+            }
+            ListHeaderComponent={
+              <View>
+                {/*
             FINANCIAL
             */}
 
-            <View style={styles.cardsRow}>
-              <View style={styles.card}>
-                <Text style={styles.cardTitle}>إجمالي المبالغ</Text>
+                <View style={styles.cardsRow}>
+                  <View style={styles.card}>
+                    <Text style={styles.cardTitle}>إجمالي المبالغ</Text>
 
-                <Text style={styles.cardValue}>
-                  {dashboard.financial.total_amount}
-                </Text>
-              </View>
+                    <Text style={styles.cardValue}>
+                      {dashboard.financial.total_amount}
+                    </Text>
+                  </View>
 
-              <View style={styles.card}>
-                <Text style={styles.cardTitle}>المدفوع</Text>
+                  <View style={styles.card}>
+                    <Text style={styles.cardTitle}>المدفوع</Text>
 
-                <Text style={styles.cardValue}>
-                  {dashboard.financial.total_paid}
-                </Text>
-              </View>
-            </View>
+                    <Text style={styles.cardValue}>
+                      {dashboard.financial.total_paid}
+                    </Text>
+                  </View>
+                </View>
 
-            <View style={styles.card}>
-              <Text style={styles.cardTitle}>المتبقي</Text>
+                <View style={styles.cardsRow}>
+                  <View style={styles.card}>
+                    <Text style={styles.cardTitle}>المتبقي</Text>
 
-              <Text style={styles.cardValue}>
-                {dashboard.financial.remaining}
-              </Text>
-            </View>
+                    <Text style={styles.cardValue}>
+                      {dashboard.financial.remaining}
+                    </Text>
+                  </View>
 
-            {/*
-            COMPLETED TODAY
-            */}
+                  <View style={styles.card}>
+                    <Text style={styles.cardTitle}>الدروس المكتملة اليوم</Text>
 
-            <View style={styles.bigCard}>
-              <Text style={styles.sectionTitle}>الدروس المكتملة اليوم</Text>
+                    <Text style={styles.cardValue}>
+                      {dashboard.completedToday}
+                    </Text>
+                  </View>
+                </View>
 
-              <Text style={styles.bigNumber}>{dashboard.completedToday}</Text>
-            </View>
-
-            {/*
+                {/*
             NEAR FINISH
             */}
 
-            <View style={styles.bigCard}>
-              <Text style={styles.sectionTitle}>
-                الطلاب القريبون من إنهاء الدروس
-              </Text>
+                <View style={styles.bigCard}>
+                  <Text style={styles.sectionTitle}>
+                    الطلاب القريبون من إنهاء الدروس
+                  </Text>
 
-              {dashboard.nearFinish.length === 0 ? (
-                <Text>لا يوجد</Text>
-              ) : (
-                dashboard.nearFinish.map((student) => (
-                  <View key={student.id} style={styles.rowItem}>
-                    <Text>
-                      #{student.id} {student.name}
-                    </Text>
+                  {dashboard.nearFinish.length === 0 ? (
+                    <Text>لا يوجد</Text>
+                  ) : (
+                    dashboard.nearFinish.map((student) => (
+                      <View key={student.id} style={styles.rowItem}>
+                        <Text>
+                          #{student.id} - {student.first_name}{" "}
+                          {student.last_name}
+                        </Text>
 
-                    <Text>{student.remaining_lessons}</Text>
-                  </View>
-                ))
-              )}
-            </View>
+                        <Text>{student.remaining_lessons}</Text>
+                      </View>
+                    ))
+                  )}
+                </View>
 
-            {/*
+                {/*
             WEEKLY LOAD
             */}
 
-            <View style={styles.bigCard}>
-              <Text style={styles.sectionTitle}>الحمل الأسبوعي</Text>
+                <View style={styles.bigCard}>
+                  <Text style={styles.sectionTitle}>الحمل الأسبوعي</Text>
 
-              {dashboard.weeklyLoad.map((item) => (
-                <View key={item.lesson_day} style={styles.rowItem}>
-                  <Text>{translateDay(item.lesson_day)}</Text>
+                  {dashboard.weeklyLoad.map((item) => (
+                    <View key={item.lesson_day} style={styles.rowItem}>
+                      <Text>{translateDay(item.lesson_day)}</Text>
 
-                  <Text>{item.count}</Text>
+                      <Text>{item.count}</Text>
+                    </View>
+                  ))}
                 </View>
-              ))}
-            </View>
 
-            {/*
+                {/*
             TODAY LESSONS TITLE
             */}
 
@@ -266,121 +303,155 @@ export default function HomeScreen() {
         ListEmptyComponent={!loading ? <Text>لا توجد دروس اليوم</Text> : null}
       />
     </View>
+    <LessonDetailsModal
+  visible={detailsVisible}
+
+  lesson={selectedLesson}
+
+  onClose={() =>
+    setDetailsVisible(
+      false
+    )
+  }
+  onEdit={() => {
+    setEditVisible(true)
+    setDetailsVisible(false)
+  }}
+  onDeleted={initializeHome}
+/>
+<EditLessonModal
+          visible={editVisible}
+          lesson={selectedLesson}
+          onClose={() => setEditVisible(false)}
+          onUpdated={initializeHome}
+        />
     </SafeAreaView>
     </ScreenContainer>
   );
 }
 
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
 
-const styles =
-  StyleSheet.create({
-    container: {
-      flex: 1,
+    backgroundColor: colors.offWhite,
+  },
 
-      backgroundColor:
-        colors.offWhite,
-    },
+  listContent: {
+    padding: 16,
 
-    listContent: {
-      padding: 16,
+    paddingBottom: 70,
+  },
 
-      paddingBottom: 120,
-    },
-
-    /*
+  /*
     CARDS
     */
 
-    cardsRow: {
-      flexDirection: 'row',
+  cardsRow: {
+    flexDirection: "row",
 
-      gap: 12,
+    gap: 12,
 
-      marginBottom: 12,
-    },
+    marginBottom: 12,
+  },
 
-    card: {
-      flex: 1,
+  card: {
+    flex: 1,
 
-      backgroundColor:
-        colors.white,
+    backgroundColor: colors.white,
 
-      borderRadius: 18,
+    borderRadius: radius.lg,
 
-      padding: 16,
+    padding: spacing.lg,
 
-      marginBottom: 12,
-    },
+    marginBottom: spacing.md,
 
-    bigCard: {
-      backgroundColor:
-        colors.white,
+    minHeight: 110,
 
-      borderRadius: 18,
+    justifyContent: "center",
 
-      padding: 16,
+    borderWidth: 1,
+    borderColor: colors.border,
 
-      marginBottom: 16,
-    },
+    elevation: 2,
+  },
 
-    /*
+  bigCard: {
+    flex: 1,
+
+    backgroundColor: colors.white,
+
+    borderRadius: radius.lg,
+
+    padding: spacing.lg,
+
+    marginBottom: spacing.md,
+
+    minHeight: 110,
+
+    justifyContent: "center",
+
+    borderWidth: 1,
+    borderColor: colors.border,
+
+    elevation: 2,
+  },
+
+  /*
     TEXT
     */
 
-    cardTitle: {
-      fontSize: 14,
+  cardTitle: {
+    fontSize: 14,
 
-      color:
-        colors.textSecondary,
+    color: colors.textSecondary,
 
-      marginBottom: 10,
-    },
+    marginBottom: 10,
+  },
 
-    cardValue: {
-      fontSize: 26,
+  cardValue: {
+    fontSize: 26,
 
-      fontWeight: '700',
+    fontWeight: "700",
 
-      color: colors.textPrimary,
-    },
+    color: colors.textPrimary,
+  },
 
-    sectionTitle: {
-      fontSize: 20,
+  sectionTitle: {
+    fontSize: 20,
 
-      fontWeight: '700',
+    fontWeight: "700",
 
-      color: colors.textPrimary,
+    color: colors.textPrimary,
 
-      marginBottom: 14,
-    },
+    marginBottom: 14,
+  },
 
-    bigNumber: {
-      fontSize: 44,
+  bigNumber: {
+    fontSize: 44,
 
-      fontWeight: '800',
+    fontWeight: "800",
 
-      color: colors.primary,
+    color: colors.primary,
 
-      textAlign: 'center',
-    },
+    textAlign: "center",
+  },
 
-    /*
+  /*
     ROWS
     */
 
-    rowItem: {
-      flexDirection: 'row',
+  rowItem: {
+    flexDirection: "row",
 
-      alignItems: 'center',
+    alignItems: "center",
 
-      justifyContent:
-        'space-between',
+    justifyContent: "space-between",
 
-      paddingVertical: 10,
+    paddingVertical: 10,
 
-      borderBottomWidth: 1,
+    borderBottomWidth: 1,
 
-      borderBottomColor:
-        colors.border,
-    },
-  });
+    borderBottomColor: colors.border,
+  },
+});
