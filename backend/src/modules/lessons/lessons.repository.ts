@@ -119,7 +119,6 @@ export const LessonsRepository = {
 
     const todayName = getCurrentDay();
 
-    console.log("Today:", todayName);
 
     /*
   CURRENT TIME
@@ -129,8 +128,6 @@ export const LessonsRepository = {
 
     const currentMinutes = now.getMinutes();
 
-    console.log("Hours:", currentHours);
-    console.log("Mins:", currentMinutes);
 
     /*
   GET TODAY ACTIVE LESSONS
@@ -146,7 +143,6 @@ export const LessonsRepository = {
       `,
       [todayName],
     );
-    console.log("Lessons Today:", lessons);
 
     /*
   LOOP LESSONS
@@ -167,10 +163,8 @@ export const LessonsRepository = {
     */
 
       const time = lesson.lesson_time.trim();
-      console.log("Time:", time);
 
       const parts = time.split(" ");
-      console.log("Parts:", parts);
 
       /*
     INVALID FORMAT
@@ -197,9 +191,6 @@ export const LessonsRepository = {
       let lessonHours = Number(hourStr);
 
       const lessonMinutes = Number(minuteStr);
-
-      console.log("Lesson HRS:", lessonHours);
-      console.log("Lesson MINS:", lessonMinutes);
 
       /*
     INVALID NUMBERS
@@ -229,7 +220,6 @@ export const LessonsRepository = {
         lessonHours < currentHours ||
         (lessonHours === currentHours && lessonMinutes <= currentMinutes);
 
-      console.log("Passed:", passed);
 
       if (!passed) {
         continue;
@@ -238,7 +228,6 @@ export const LessonsRepository = {
       /*
     CHECK IF ALREADY COMPLETED TODAY
     */
-      console.log("Lesson:", lesson);
       const attendance = await dbGet<any>(
         `
     SELECT la.*
@@ -262,7 +251,6 @@ export const LessonsRepository = {
     `,
         [lesson.student_id, lesson.lesson_day],
       );
-      console.log("Attendance:", attendance);
 
       /*
     ALREADY COMPLETED
@@ -337,7 +325,6 @@ await dbRun(
         [lesson.student_id],
       );
 
-      console.log("Student:", student);
 
       if (!student) {
         continue;
@@ -348,7 +335,6 @@ await dbRun(
     */
 
       const remaining = Math.max(0, Number(student.remaining_lessons || 0) - 1);
-      console.log("Remaining:", remaining);
 
       /*
     UPDATE REMAINING
