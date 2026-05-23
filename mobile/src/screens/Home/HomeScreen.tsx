@@ -1,8 +1,8 @@
-import { View, Text, FlatList, StyleSheet, RefreshControl } from "react-native";
+import React, { useCallback, useEffect, useState } from "react";
 
-import { useEffect, useState } from "react";
+import { View, Text, FlatList, RefreshControl, ScrollView, StyleSheet } from "react-native";
 
-import { SafeAreaView } from "react-native-safe-area-context";
+import { useFocusEffect } from "@react-navigation/native";
 
 import AppHeader from "../../components/AppHeader/AppHeader";
 
@@ -10,150 +10,377 @@ import LessonCard from "../Lessons/components/LessonCard";
 
 import { getTodayLessons } from "../../api/lessons";
 
-import { colors } from "../../theme/colors";
+import { getDashboard } from "../../api/dashboard";
 
-import { spacing } from "../../theme/spacing";
+import { translateDay } from "../../utils/dayTranslation";
 
-import { typography } from "../../theme/typography";
-
+import {colors} from "../../theme/colors";
 import ScreenContainer from "../../components/ScreenContainer/ScreenContainer";
+import { SafeAreaView } from "react-native-safe-area-context";
+import {autoCompleteLessons} from "../../api/lessons";
 
-import {
-  autoCompleteLessons,
-} from '../../api/lessons';
+type Lesson = {
+  id: number;
+
+  lesson_day: string;
+
+  lesson_time: string;
+
+  student_name: string;
+
+  student_id: number;
+};
+
+type Dashboard = {
+  financial: {
+    total_amount: number;
+
+    total_paid: number;
+
+    remaining: number;
+  };
+
+  nearFinish: any[];
+
+  completedToday: number;
+
+  weeklyLoad: any[];
+};
 
 export default function HomeScreen() {
-  const [todayLessons, setTodayLessons] = useState<any[]>([]);
+  /*
+  STATES
+  */
 
-  const [loading, setLoading] = useState(false);
+  const [todayLessons, setTodayLessons] = useState<Lesson[]>([]);
+
+  const [dashboard, setDashboard] = useState<Dashboard>({
+    financial: {
+      total_amount: 0,
+
+      total_paid: 0,
+
+      remaining: 0,
+    },
+
+    nearFinish: [],
+
+    completedToday: 0,
+
+    weeklyLoad: [],
+  });
 
   const [refreshing, setRefreshing] = useState(false);
 
-  const [initialized, setInitialized] = useState(false);
+  const [loading, setLoading] = useState(true);
 
-  useEffect(() => {
-    initializeHome();
-  }, []);
+  /*
+  LOAD TODAY LESSONS
+  */
+
+  async function loadTodayLessons() {
+    try {
+      const res = await getTodayLessons();
+
+      setTodayLessons(res.lessons || []);
+    } catch (err) {
+      console.log("TODAY LESSONS ERROR:", err);
+    }
+  }
+
+  /*
+  LOAD DASHBOARD
+  */
+
+  async function loadDashboardData() {
+    try {
+      const data = await getDashboard();
+
+      setDashboard(data);
+    } catch (err) {
+      console.log("DASHBOARD ERROR:", err);
+    }
+  }
+
+  /*
+  INITIALIZE
+  */
 
   async function initializeHome() {
     try {
       setLoading(true);
+      await autoCompleteLessons();
 
-      async function initializeHome() {
-  try {
-    setLoading(true);
-
-    await autoCompleteLessons();
-
-    await Promise.all([
-      loadTodayLessons(),
-      loadDashboard(),
-    ]);
-  } catch (err) {
-    console.log(err);
-  } finally {
-    setLoading(false);
-  }
-}
-
-      await loadTodayLessons();
+      await Promise.all([loadTodayLessons(), loadDashboardData()]);
     } catch (err) {
       console.log(err);
     } finally {
       setLoading(false);
-
-      setInitialized(true);
     }
   }
 
-  async function loadTodayLessons() {
-    try {
-      const data = await getTodayLessons();
+  /*
+  REFRESH
+  */
 
-      setTodayLessons(data || []);
-    } catch (err) {
-      console.log(err);
-    }
-  }
-
-  async function handleRefresh() {
+  async function onRefresh() {
     try {
       setRefreshing(true);
-      await loadTodayLessons();
-    } catch (err) {
-      console.log(err);
+
+      await initializeHome();
     } finally {
       setRefreshing(false);
     }
   }
 
+  /*
+  EFFECTS
+  */
+
+  useEffect(() => {
+    initializeHome();
+  }, []);
+
+  useFocusEffect(
+    useCallback(() => {
+      initializeHome();
+    }, []),
+  );
+
+  /*
+  RENDER LESSON
+  */
+
+  function renderLesson({ item }: { item: Lesson }) {
+    return <LessonCard lesson={item} />;
+  }
+
+  /*
+  UI
+  */
+
   return (
     <ScreenContainer>
       <SafeAreaView style={styles.container} edges={["top"]}>
-        <AppHeader />
+    <View style={styles.container}>
+      <AppHeader />
 
-        <View style={styles.content}>
-          <Text style={styles.title}>دروس اليوم</Text>
+      <FlatList
+        data={todayLessons}
+        keyExtractor={(item) => item.id.toString()}
+        renderItem={renderLesson}
+        showsVerticalScrollIndicator={false}
+        refreshControl={
+          <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
+        }
+        ListHeaderComponent={
+          <View>
+            {/*
+            FINANCIAL
+            */}
 
-          <FlatList
-            data={todayLessons}
-            keyExtractor={(item) => item.id.toString()}
-            renderItem={({ item }) => (
-              <LessonCard lesson={item} onPress={() => {}} />
-            )}
-            refreshControl={
-              <RefreshControl
-                refreshing={refreshing}
-                onRefresh={handleRefresh}
-                colors={[colors.primary]}
-                tintColor={colors.primary}
-              />
-            }
-            ListEmptyComponent={
-              !loading && initialized ? (
-                <Text style={styles.empty}>لا توجد دروس اليوم</Text>
-              ) : null
-            }
-            contentContainerStyle={{
-              paddingBottom: 40,
-            }}
-            showsVerticalScrollIndicator={false}
-          />
-        </View>
-      </SafeAreaView>
+            <View style={styles.cardsRow}>
+              <View style={styles.card}>
+                <Text style={styles.cardTitle}>إجمالي المبالغ</Text>
+
+                <Text style={styles.cardValue}>
+                  {dashboard.financial.total_amount}
+                </Text>
+              </View>
+
+              <View style={styles.card}>
+                <Text style={styles.cardTitle}>المدفوع</Text>
+
+                <Text style={styles.cardValue}>
+                  {dashboard.financial.total_paid}
+                </Text>
+              </View>
+            </View>
+
+            <View style={styles.card}>
+              <Text style={styles.cardTitle}>المتبقي</Text>
+
+              <Text style={styles.cardValue}>
+                {dashboard.financial.remaining}
+              </Text>
+            </View>
+
+            {/*
+            COMPLETED TODAY
+            */}
+
+            <View style={styles.bigCard}>
+              <Text style={styles.sectionTitle}>الدروس المكتملة اليوم</Text>
+
+              <Text style={styles.bigNumber}>{dashboard.completedToday}</Text>
+            </View>
+
+            {/*
+            NEAR FINISH
+            */}
+
+            <View style={styles.bigCard}>
+              <Text style={styles.sectionTitle}>
+                الطلاب القريبون من إنهاء الدروس
+              </Text>
+
+              {dashboard.nearFinish.length === 0 ? (
+                <Text>لا يوجد</Text>
+              ) : (
+                dashboard.nearFinish.map((student) => (
+                  <View key={student.id} style={styles.rowItem}>
+                    <Text>
+                      #{student.id} {student.name}
+                    </Text>
+
+                    <Text>{student.remaining_lessons}</Text>
+                  </View>
+                ))
+              )}
+            </View>
+
+            {/*
+            WEEKLY LOAD
+            */}
+
+            <View style={styles.bigCard}>
+              <Text style={styles.sectionTitle}>الحمل الأسبوعي</Text>
+
+              {dashboard.weeklyLoad.map((item) => (
+                <View key={item.lesson_day} style={styles.rowItem}>
+                  <Text>{translateDay(item.lesson_day)}</Text>
+
+                  <Text>{item.count}</Text>
+                </View>
+              ))}
+            </View>
+
+            {/*
+            TODAY LESSONS TITLE
+            */}
+
+            <Text style={styles.sectionTitle}>دروس اليوم</Text>
+          </View>
+        }
+        contentContainerStyle={styles.listContent}
+        ListEmptyComponent={!loading ? <Text>لا توجد دروس اليوم</Text> : null}
+      />
+    </View>
+    </SafeAreaView>
     </ScreenContainer>
   );
 }
 
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-  },
 
-  content: {
-    flex: 1,
+const styles =
+  StyleSheet.create({
+    container: {
+      flex: 1,
 
-    padding: spacing.lg,
-  },
+      backgroundColor:
+        colors.offWhite,
+    },
 
-  title: {
+    listContent: {
+      padding: 16,
 
-    fontSize: typography.fontSize.xxl,
+      paddingBottom: 120,
+    },
 
-    fontWeight: typography.fontWeight.bold,
+    /*
+    CARDS
+    */
 
-    color: colors.textPrimary,
+    cardsRow: {
+      flexDirection: 'row',
 
-    marginBottom: spacing.lg,
-  },
+      gap: 12,
 
-  empty: {
-    textAlign: "center",
+      marginBottom: 12,
+    },
 
-    marginTop: 40,
+    card: {
+      flex: 1,
 
-    color: colors.textSecondary,
+      backgroundColor:
+        colors.white,
 
-    fontSize: typography.fontSize.md,
-  },
-});
+      borderRadius: 18,
+
+      padding: 16,
+
+      marginBottom: 12,
+    },
+
+    bigCard: {
+      backgroundColor:
+        colors.white,
+
+      borderRadius: 18,
+
+      padding: 16,
+
+      marginBottom: 16,
+    },
+
+    /*
+    TEXT
+    */
+
+    cardTitle: {
+      fontSize: 14,
+
+      color:
+        colors.textSecondary,
+
+      marginBottom: 10,
+    },
+
+    cardValue: {
+      fontSize: 26,
+
+      fontWeight: '700',
+
+      color: colors.textPrimary,
+    },
+
+    sectionTitle: {
+      fontSize: 20,
+
+      fontWeight: '700',
+
+      color: colors.textPrimary,
+
+      marginBottom: 14,
+    },
+
+    bigNumber: {
+      fontSize: 44,
+
+      fontWeight: '800',
+
+      color: colors.primary,
+
+      textAlign: 'center',
+    },
+
+    /*
+    ROWS
+    */
+
+    rowItem: {
+      flexDirection: 'row',
+
+      alignItems: 'center',
+
+      justifyContent:
+        'space-between',
+
+      paddingVertical: 10,
+
+      borderBottomWidth: 1,
+
+      borderBottomColor:
+        colors.border,
+    },
+  });

@@ -149,13 +149,15 @@ export async function completeLesson(
 
   if (remaining <= 0) {
     await dbRun(
-      `
-      DELETE FROM lessons
+  `
+  UPDATE lessons
 
-      WHERE student_id = ?
-      `,
-      [student.id]
-    );
+  SET is_active = 0
+
+  WHERE student_id = ?
+  `,
+  [student.id]
+);
   }
 
   return {

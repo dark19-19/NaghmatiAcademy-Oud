@@ -17,9 +17,9 @@ router.post(
 );
 
 router.get('/today', LessonsController.getTodayLessons);
-router.post(
+router.patch(
   '/auto-complete',
-  attendanceController.autoCompleteLessons
+  LessonsController.autoCompleteLessons
 );
 
 router.get(

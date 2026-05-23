@@ -46,8 +46,9 @@ export const LessonsService = {
       }
     }
   },
-  async autoCompleteLessons() {
-  return LessonsRepository.autoCompleteLessons();
+ async  autoCompleteLessons() {
+  return LessonsRepository
+    .autoCompleteLessons();
 },
 
 async getTodayLessons() {

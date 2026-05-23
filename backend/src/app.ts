@@ -22,4 +22,12 @@ import paymentsRoutes
 from './modules/payments/payments.routes';
 app.use('/payments', paymentsRoutes);
 
+import dashboardRoutes
+from './modules/dashboard/dashboard.route';
+
+app.use(
+  '/dashboard',
+  dashboardRoutes
+);
+
 export default app;
