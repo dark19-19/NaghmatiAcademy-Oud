@@ -39,8 +39,6 @@ export async function autoCompleteLessons() {
     `/lessons/auto-complete`
   );
 
-  console.log(res.data)
-
   return res.data;
 }
 
