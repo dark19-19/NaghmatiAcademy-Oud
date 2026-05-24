@@ -55,12 +55,8 @@ async getTodayLessons() {
   const currentDay =
     getCurrentDay();
 
-  const weekStartDate =
-    getWeekStartDate();
-
   return LessonsRepository.getTodayLessons(
-    currentDay,
-    weekStartDate
+    currentDay
   );
 }
 };

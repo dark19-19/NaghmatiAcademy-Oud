@@ -27,12 +27,28 @@ export const LessonsRepository = {
   },
 
   async findAll() {
-    return dbAll(`
+    return dbAll(
+      `
     SELECT
       lessons.*,
 
       students.first_name,
-      students.last_name
+      students.last_name,
+
+     EXISTS (
+  SELECT 1
+
+  FROM lesson_attendance la
+
+  WHERE la.lesson_id = lessons.id
+
+  AND datetime(
+    la.completed_at
+  ) >= datetime(
+    'now',
+    '-6 days'
+  )
+    ) AS attended_this_week
 
     FROM lessons
 
@@ -40,7 +56,8 @@ export const LessonsRepository = {
       ON students.id = lessons.student_id
 
     ORDER BY lessons.id DESC
-  `);
+  `
+    );
   },
 
   async findById(id: number) {
@@ -119,7 +136,6 @@ export const LessonsRepository = {
 
     const todayName = getCurrentDay();
 
-
     /*
   CURRENT TIME
   */
@@ -127,7 +143,6 @@ export const LessonsRepository = {
     const currentHours = now.getHours();
 
     const currentMinutes = now.getMinutes();
-
 
     /*
   GET TODAY ACTIVE LESSONS
@@ -220,7 +235,6 @@ export const LessonsRepository = {
         lessonHours < currentHours ||
         (lessonHours === currentHours && lessonMinutes <= currentMinutes);
 
-
       if (!passed) {
         continue;
       }
@@ -268,31 +282,20 @@ export const LessonsRepository = {
 START OF WEEK
 */
 
-const startOfWeek =
-  new Date(now);
+      const startOfWeek = new Date(now);
 
-startOfWeek.setDate(
-  now.getDate() -
-  now.getDay()
-);
+      startOfWeek.setDate(now.getDate() - now.getDay());
 
-startOfWeek.setHours(
-  0,
-  0,
-  0,
-  0
-);
+      startOfWeek.setHours(0, 0, 0, 0);
 
-const weekStartDate =
-  startOfWeek
-    .toISOString();
+      const weekStartDate = startOfWeek.toISOString();
 
-/*
+      /*
 CREATE ATTENDANCE
 */
 
-await dbRun(
-  `
+      await dbRun(
+        `
   INSERT INTO lesson_attendance (
     lesson_id,
     completed_at,
@@ -301,15 +304,8 @@ await dbRun(
 
   VALUES (?, ?, ?)
   `,
-  [
-    lesson.id,
-
-    new Date()
-      .toISOString(),
-
-    weekStartDate,
-  ]
-);
+        [lesson.id, new Date().toISOString(), weekStartDate],
+      );
 
       /*
     GET STUDENT
@@ -324,7 +320,6 @@ await dbRun(
         `,
         [lesson.student_id],
       );
-
 
       if (!student) {
         continue;
@@ -370,40 +365,42 @@ await dbRun(
     }
   },
 
-  async getTodayLessons(currentDay: string, weekStartDate: string) {
-    const sql = `
+  async getTodayLessons(currentDay: string) {
+    const lessons = await dbAll<any>(
+      `
     SELECT
-      lessons.*,
+      l.*,
 
-      students.first_name,
-      students.last_name,
+      s.first_name,
+      s.last_name,
 
-      CASE
-        WHEN lesson_attendance.id
-        IS NOT NULL
+     EXISTS (
+  SELECT 1
 
-        THEN 1
+  FROM lesson_attendance la
 
-        ELSE 0
-      END AS is_completed
+  WHERE la.lesson_id = l.id
 
-    FROM lessons
+  AND datetime(
+    la.completed_at
+  ) >= datetime(
+    'now',
+    '-6 days'
+  )
+)
+AS attended_this_week
 
-    INNER JOIN students
-      ON students.id = lessons.student_id
+    FROM lessons l
 
-    LEFT JOIN lesson_attendance
-      ON lesson_attendance.lesson_id
-      = lessons.id
+    INNER JOIN students s
+      ON s.id = l.student_id
 
-      AND lesson_attendance.week_start_date
-      = ?
+    WHERE l.lesson_day = ?
 
-    WHERE lessons.lesson_day = ?
-
-    ORDER BY lessons.lesson_time ASC
-    `;
-
-    return await dbAll(sql, [weekStartDate, currentDay]);
+    ORDER BY l.lesson_time ASC
+    `,
+      [currentDay],
+    );
+    return lessons;
   },
 };
