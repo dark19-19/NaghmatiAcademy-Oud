@@ -12,16 +12,19 @@ import { typography } from '../../theme/typography';
 interface Props {
   title: string;
   onPress: () => void;
+  disabled?: boolean;
 }
 
 export default function AppButton({
   title,
   onPress,
+  disabled = false,
 }: Props) {
   return (
     <TouchableOpacity
-      style={styles.button}
+      style={[styles.button, disabled && styles.disabled]}
       onPress={onPress}
+      disabled={disabled}
     >
       <Text style={styles.text}>
         {title}
@@ -43,4 +46,7 @@ const styles = StyleSheet.create({
     fontSize: typography.fontSize.md,
     fontWeight: typography.fontWeight.semiBold,
   },
+  disabled: {
+    opacity: 0.5,
+  }
 });

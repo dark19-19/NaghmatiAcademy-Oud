@@ -410,4 +410,28 @@ AS attended_this_week
     );
     return lessons;
   },
+async checkLessonAvailability(
+  lessonDay: string,
+  lessonTime: string
+) {
+  const lesson =
+    await dbGet(
+      `
+      SELECT id
+
+      FROM lessons
+
+      WHERE lesson_day = ?
+      AND lesson_time = ?
+
+      LIMIT 1
+      `,
+      [
+        lessonDay,
+        lessonTime,
+      ]
+    );
+
+  return !lesson;
+}
 };

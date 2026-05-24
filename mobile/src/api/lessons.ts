@@ -66,3 +66,21 @@ export async function getLessonAttendance(
 
   return res.data;
 }
+
+export async function checkLessonAvailability(
+  lesson_day: string,
+  lesson_time: string
+) {
+  const res =
+    await api.get(
+      '/lessons/availability',
+      {
+        params: {
+          lesson_day,
+          lesson_time,
+        },
+      }
+    );
+
+  return res.data;
+}

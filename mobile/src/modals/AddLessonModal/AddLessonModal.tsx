@@ -15,7 +15,7 @@ import { useEffect, useState } from "react";
 import AppInput from "../../components/AppInput/AppInput";
 import AppButton from "../../components/AppButton/AppButton";
 
-import { getAllStudents, getStudents } from "../../api/students";
+import { getAllStudents } from "../../api/students";
 import { createLesson } from "../../api/lessons";
 
 import { colors } from "../../theme/colors";
@@ -24,6 +24,7 @@ import { radius } from "../../theme/radius";
 import { typography } from "../../theme/typography";
 import AppTimePicker from "../../components/AppTimePicker/AppTimePicker";
 import { translateDay } from "../../utils/dayTranslation";
+import { checkLessonAvailability } from "../../api/lessons";
 
 interface Props {
   visible: boolean;
@@ -34,7 +35,7 @@ interface Props {
 }
 
 export default function AddLessonModal({ visible, onClose, onCreated }: Props) {
-    const days = [
+  const days = [
     "Sunday",
     "Monday",
     "Tuesday",
@@ -57,7 +58,11 @@ export default function AddLessonModal({ visible, onClose, onCreated }: Props) {
   const [notes, setNotes] = useState("");
 
   const [loading, setLoading] = useState(false);
-  const [lessonTime, setLessonTime] = useState("");
+  const [lessonTime, setLessonTime] = useState("1:00 PM");
+
+  const [isAvailable, setIsAvailable] = useState(true);
+
+  const [checkingAvailability, setCheckingAvailability] = useState(false);
 
   useEffect(() => {
     loadStudents();
@@ -92,7 +97,6 @@ export default function AddLessonModal({ visible, onClose, onCreated }: Props) {
 
       setLoading(true);
 
-
       await createLesson({
         student_id: selectedStudent.id,
 
@@ -121,12 +125,73 @@ export default function AddLessonModal({ visible, onClose, onCreated }: Props) {
 
   function resetForm() {
     setSelectedStudent(null);
-    setLessonDay('')
-    setLessonTime('')
+    setLessonDay("");
+    setLessonTime("");
     setSearch("");
     setDuration("");
     setNotes("");
   }
+
+  useEffect(() => {
+    async function check() {
+      if (!lessonDay || !lessonTime) {
+        return;
+      }
+
+      try {
+        setCheckingAvailability(true);
+
+        const res = await checkLessonAvailability(lessonDay, lessonTime);
+
+        setIsAvailable(res.available);
+      } catch (err) {
+        console.log(err);
+      } finally {
+        setCheckingAvailability(false);
+      }
+    }
+
+    check();
+  }, [lessonDay, lessonTime]);
+
+  async function
+checkAvailability(
+  day: string,
+  time: string
+) {
+  try {
+    setCheckingAvailability(
+      true
+    );
+
+    const res =
+      await checkLessonAvailability(
+        day,
+        time
+      );
+
+    setIsAvailable(
+      res.available
+    );
+  } catch (err) {
+    console.log(err);
+  } finally {
+    setCheckingAvailability(
+      false
+    );
+  }
+}
+
+  useEffect(() => {
+  if (!visible) {
+    return;
+  }
+
+  checkAvailability(
+    lessonDay,
+    lessonTime
+  );
+}, [visible]);
 
   return (
     <Modal
@@ -179,7 +244,14 @@ export default function AddLessonModal({ visible, onClose, onCreated }: Props) {
               </View>
 
               <View>
-                <Text style={[styles.sectionLabel, {fontSize: typography.fontSize.md}]}>يوم الدرس</Text>
+                <Text
+                  style={[
+                    styles.sectionLabel,
+                    { fontSize: typography.fontSize.md },
+                  ]}
+                >
+                  يوم الدرس
+                </Text>
 
                 <View style={styles.daysContainer}>
                   {days.map((day) => (
@@ -212,6 +284,32 @@ export default function AddLessonModal({ visible, onClose, onCreated }: Props) {
                 onChange={setLessonTime}
               />
 
+              <View
+                style={{
+                  marginBottom: 16,
+                }}
+              >
+                {checkingAvailability ? (
+                  <Text>جاري التحقق...</Text>
+                ) : isAvailable ? (
+                  <Text
+                    style={{
+                      color: colors.success,
+                    }}
+                  >
+                    الموعد متاح
+                  </Text>
+                ) : (
+                  <Text
+                    style={{
+                      color: colors.error,
+                    }}
+                  >
+                    الموعد محجوز
+                  </Text>
+                )}
+              </View>
+
               <AppInput
                 label="مدة الدرس بالدقائق"
                 value={duration}
@@ -236,6 +334,7 @@ export default function AddLessonModal({ visible, onClose, onCreated }: Props) {
                   <AppButton
                     title={loading ? "جاري الحفظ..." : "حفظ"}
                     onPress={handleSubmit}
+                    disabled={!isAvailable || checkingAvailability}
                   />
                 </View>
               </View>

@@ -10,6 +10,10 @@ import * as attendanceController
 from './attendance.controller';
 
 const router = Router();
+router.get(
+  '/availability',
+  LessonsController.checkAvailability
+);
 
 router.post(
   '/complete/:id',

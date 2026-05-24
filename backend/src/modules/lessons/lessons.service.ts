@@ -4,7 +4,18 @@ import { getCurrentDay }
 from '../../utils/getCurrentDay';
 
 export const LessonsService = {
+
   async createLesson(data: CreateLessonDto) {
+    const available = await LessonsRepository.checkLessonAvailability(
+    data.lesson_day,
+    data.lesson_time
+  );
+
+if (!available) {
+  throw new Error(
+    'Lesson already reserved'
+  );
+}
     return LessonsRepository.create(data);
   },
 

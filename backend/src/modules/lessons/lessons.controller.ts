@@ -1,5 +1,6 @@
 import { Request, Response } from 'express';
 import { LessonsService } from './lessons.service';
+import { LessonsRepository } from './lessons.repository';
 
 export const LessonsController = {
   async create(req: Request, res: Response) {
@@ -67,6 +68,35 @@ async getTodayLessons(
       message:
         'Failed to fetch today lessons',
     });
+  }
+},
+ async checkAvailability(
+  req: Request,
+  res: Response
+) {
+  try {
+    const {
+      lesson_day,
+      lesson_time,
+    } = req.query;
+
+    const available =
+      await LessonsRepository
+        .checkLessonAvailability(
+          String(lesson_day),
+          String(lesson_time)
+        );
+
+    return res.json({
+      available,
+    });
+  } catch (err) {
+    return res
+      .status(500)
+      .json({
+        message:
+          'Server error',
+      });
   }
 }
 };

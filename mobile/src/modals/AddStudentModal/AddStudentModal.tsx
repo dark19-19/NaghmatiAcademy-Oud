@@ -24,9 +24,8 @@ import { radius } from "../../theme/radius";
 import { typography } from "../../theme/typography";
 
 import AppTimePicker from "../../components/AppTimePicker/AppTimePicker";
-import {
-  translateDay,
-} from '../../utils/dayTranslation';
+import { translateDay } from "../../utils/dayTranslation";
+import { checkLessonAvailability } from "../../api/lessons";
 interface Props {
   visible: boolean;
   onClose: () => void;
@@ -58,8 +57,11 @@ export default function AddStudentModal({
 
   const [totalLessons, setTotalLessons] = useState("");
 
-
   const [lessonSchedules, setLessonSchedules] = useState<any[]>([]);
+
+  const [availabilityMap, setAvailabilityMap] = useState<
+    Record<number, boolean>
+  >({});
 
   function handleWeeklyLessonsChange(value: string) {
     setLessonsPerWeek(value);
@@ -75,17 +77,46 @@ export default function AddStudentModal({
     const schedules = Array.from({ length: count }, () => ({
       lesson_day: "Sunday",
 
-      lesson_time: "",
+      lesson_time: "1:00 PM",
 
       duration: "30",
     }));
 
     setLessonSchedules(schedules);
+    schedules.forEach(
+  (
+    lesson,
+    index
+  ) => {
+    checkAvailability(
+      index,
+      lesson.lesson_day,
+      lesson.lesson_time
+    );
+  }
+);
+  }
+  async function checkAvailability(index: number, day: string, time: string) {
+    if (!day || !time) {
+      return;
+    }
+
+    try {
+      const res = await checkLessonAvailability(day, time);
+
+      setAvailabilityMap((prev) => ({
+        ...prev,
+
+        [index]: res.available,
+      }));
+    } catch (err) {
+      console.log(err);
+    }
   }
 
   async function handleSubmit() {
     try {
-      if (!firstName.trim() || !lastName.trim() || !totalAmount.trim()) {
+      if (!firstName.trim() || !lastName.trim() || !totalAmount.trim() || !totalLessons.trim() || !lessonsPerWeek.trim() || !lessonSchedules) {
         Alert.alert("خطأ", "يرجى تعبئة الحقول المطلوبة");
 
         return;
@@ -113,10 +144,9 @@ export default function AddStudentModal({
 
         total_amount: parsedAmount,
 
-        
         notes: notes.trim() || undefined,
         total_lessons: Number(totalLessons),
-        
+
         lessons_per_week: Number(lessonsPerWeek),
         remaining_lessons: Number(totalLessons),
 
@@ -169,6 +199,7 @@ export default function AddStudentModal({
     "Saturday",
   ];
 
+  const hasConflict = Object.values(availabilityMap).includes(false);
   return (
     <Modal
       visible={visible}
@@ -233,7 +264,12 @@ export default function AddStudentModal({
                 keyboardType="numeric"
               />
 
-              <AppInput label="ملاحظات" value={notes} onChangeText={setNotes} placeholder="أضف ملاحظاتك حول الطالب.." />
+              <AppInput
+                label="ملاحظات"
+                value={notes}
+                onChangeText={setNotes}
+                placeholder="أضف ملاحظاتك حول الطالب.."
+              />
 
               <AppInput
                 label="إجمالي الدروس"
@@ -274,6 +310,12 @@ export default function AddStudentModal({
                           updated[index].lesson_day = day;
 
                           setLessonSchedules(updated);
+
+                          checkAvailability(
+                            index,
+                            day,
+                            updated[index].lesson_time,
+                          );
                         }}
                       >
                         <Text
@@ -300,8 +342,28 @@ export default function AddStudentModal({
                       updated[index].lesson_time = value;
 
                       setLessonSchedules(updated);
+                      checkAvailability(
+                        index,
+                        updated[index].lesson_day,
+                        value,
+                      );
                     }}
                   />
+
+                  <Text
+                    style={{
+                      marginBottom: 12,
+
+                      color:
+                        availabilityMap[index] === false
+                          ? colors.error
+                          : colors.success,
+                    }}
+                  >
+                    {availabilityMap[index] === false
+                      ? "الموعد محجوز"
+                      : "الموعد متاح"}
+                  </Text>
 
                   {/* DURATION */}
 
@@ -329,6 +391,7 @@ export default function AddStudentModal({
                   <AppButton
                     title={loading ? "جاري الحفظ..." : "حفظ"}
                     onPress={handleSubmit}
+                    disabled={hasConflict}
                   />
                 </View>
               </View>
