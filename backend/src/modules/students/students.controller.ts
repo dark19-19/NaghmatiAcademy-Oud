@@ -179,4 +179,16 @@ export class StudentsController {
     });
   }
 }
+async getAll(req: Request, res: Response) {
+  try {
+    const search = req.query.search?.toString()
+    const students =  await studentsService.getAll(search);
+    return res.status(200).json(students)
+  } catch (err) {
+    console.log(err)
+    return res.status(500).json({
+      message: "Failed to fetch students"
+    })
+  }
+}
 }

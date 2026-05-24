@@ -7,6 +7,8 @@ const router = Router();
 const studentsController =
   new StudentsController();
 
+  router.get('/all', studentsController.getAll)
+
   router.get(
   '/:id/lessons',
   studentsController.getStudentLessons

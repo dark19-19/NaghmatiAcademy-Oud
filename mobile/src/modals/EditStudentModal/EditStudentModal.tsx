@@ -108,12 +108,6 @@ export default function EditStudentModal({
 
         nationality: nationality.trim() || undefined,
 
-        total_amount: parsedAmount,
-
-        lessons_per_week: lessonsPerWeek.trim()
-          ? Number(lessonsPerWeek)
-          : undefined,
-
         notes: notes.trim() || undefined,
       });
 
@@ -156,45 +150,43 @@ export default function EditStudentModal({
                 label="الاسم الأول *"
                 value={firstName}
                 onChangeText={setFirstName}
+                placeholder="مجد.."
               />
 
               <AppInput
                 label="الاسم الأخير *"
                 value={lastName}
                 onChangeText={setLastName}
+                placeholder="درويش.."
               />
 
               <AppInput
                 label="معلومات التواصل"
                 value={contactInfo}
                 onChangeText={setContactInfo}
+                placeholder="رقم الهاتف أو حساب التواصل الاجتماعي.."
               />
 
               <AppInput
                 label="الموقع"
                 value={location}
                 onChangeText={setLocation}
+                placeholder="سلمية.."
               />
 
               <AppInput
                 label="الجنسية"
                 value={nationality}
                 onChangeText={setNationality}
+                placeholder="سوري.."
               />
 
               <AppInput
-                label="المبلغ الكلي *"
-                value={totalAmount}
-                onChangeText={setTotalAmount}
+                label="ملاحظات"
+                value={notes}
+                onChangeText={setNotes}
+                placeholder="أضف ملاحظاتك حول الطالب.."
               />
-
-              <AppInput
-                label="الدروس أسبوعياً"
-                value={lessonsPerWeek}
-                onChangeText={setLessonsPerWeek}
-              />
-
-              <AppInput label="ملاحظات" value={notes} onChangeText={setNotes} />
 
               <View style={styles.buttons}>
                 <TouchableOpacity style={styles.cancelButton} onPress={onClose}>

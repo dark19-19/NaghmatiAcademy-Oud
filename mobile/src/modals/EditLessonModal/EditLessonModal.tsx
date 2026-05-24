@@ -26,9 +26,7 @@ import { typography } from "../../theme/typography";
 
 import AppTimePicker from "../../components/AppTimePicker/AppTimePicker";
 
-import {
-  translateDay,
-} from '../../utils/dayTranslation';
+import { translateDay } from "../../utils/dayTranslation";
 
 interface Props {
   visible: boolean;
@@ -46,8 +44,7 @@ export default function EditLessonModal({
   onClose,
   onUpdated,
 }: Props) {
-
-    if (!lesson) return null;
+  if (!lesson) return null;
   const days = [
     "Sunday",
     "Monday",
@@ -58,89 +55,57 @@ export default function EditLessonModal({
     "Saturday",
   ];
 
-  const [lessonDay,
-  setLessonDay] =
-    useState('');
+  const [lessonDay, setLessonDay] = useState("");
 
-  const [lessonTime,
-  setLessonTime] =
-    useState('');
+  const [lessonTime, setLessonTime] = useState("");
 
-  const [duration,
-  setDuration] =
-    useState('');
+  const [duration, setDuration] = useState("");
 
-  const [notes,
-  setNotes] =
-    useState('');
+  const [notes, setNotes] = useState("");
 
   const [loading, setLoading] = useState(false);
 
   useEffect(() => {
-  if (!lesson) {
-    return;
-  }
+    if (!lesson) {
+      return;
+    }
 
-  setLessonDay(
-    lesson.lesson_day || ''
-  );
+    setLessonDay(lesson.lesson_day || "");
 
-  setLessonTime(
-    lesson.lesson_time || ''
-  );
+    setLessonTime(lesson.lesson_time || "");
 
-  setDuration(
-    String(
-      lesson.duration || ''
-    )
-  );
+    setDuration(String(lesson.duration || ""));
 
-  setNotes(
-    lesson.notes || ''
-  );
-}, [lesson]);
+    setNotes(lesson.notes || "");
+  }, [lesson]);
 
   async function handleUpdate() {
-  try {
-    setLoading(true);
+    try {
+      setLoading(true);
 
-    await updateLesson(
-      lesson.id,
-      {
-        lesson_day:
-          lessonDay,
+      await updateLesson(lesson.id, {
+        lesson_day: lessonDay,
 
-        lesson_time:
-          lessonTime,
+        lesson_time: lessonTime,
 
-        duration:
-          Number(duration),
+        duration: Number(duration),
 
         notes,
-      }
-    );
+      });
 
-    Alert.alert(
-      'Success',
-      'Lesson updated successfully'
-    );
+      Alert.alert("Success", "Lesson updated successfully");
 
-    onUpdated();
+      onUpdated();
 
-    onClose();
-  } catch (err) {
-    console.log(err);
+      onClose();
+    } catch (err) {
+      console.log(err);
 
-    Alert.alert(
-      'Error',
-      'Failed to update lesson'
-    );
-  } finally {
-    setLoading(false);
+      Alert.alert("Error", "Failed to update lesson");
+    } finally {
+      setLoading(false);
+    }
   }
-}
-
-
 
   return (
     <Modal
@@ -346,36 +311,34 @@ const styles = StyleSheet.create({
   },
 
   daysContainer: {
-  flexDirection: 'row',
+    flexDirection: "row",
 
-  flexWrap: 'wrap',
+    flexWrap: "wrap",
 
-  gap: 8,
+    gap: 8,
 
-  marginBottom: 20,
-},
+    marginBottom: 20,
+  },
 
-dayButton: {
-  paddingHorizontal: 12,
+  dayButton: {
+    paddingHorizontal: 12,
 
-  paddingVertical: 8,
+    paddingVertical: 8,
 
-  borderRadius: 10,
+    borderRadius: 10,
+  },
 
-},
+  dayButtonActive: {
+    backgroundColor: colors.primary,
+  },
 
-dayButtonActive: {
-  backgroundColor:
-    colors.primary,
-},
+  dayText: {
+    color: colors.textPrimary,
+  },
 
-dayText: {
-  color: colors.textPrimary,
-},
+  dayTextActive: {
+    color: colors.white,
 
-dayTextActive: {
-  color: colors.white,
-
-  fontWeight: '700',
-},
+    fontWeight: "700",
+  },
 });

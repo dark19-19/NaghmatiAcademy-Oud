@@ -101,4 +101,7 @@ export class StudentsService {
       studentId
     );
 }
+async getAll(search: string) {
+  return this.studentsRepository.getAll(search)
+}
 }

@@ -2,10 +2,6 @@ import { LessonsRepository } from './lessons.repository';
 import { CreateLessonDto, UpdateLessonDto } from './lessons.types';
 import { getCurrentDay }
 from '../../utils/getCurrentDay';
-import { dbAll } from '../../database/helpers/sqlite';
-
-import { getWeekStartDate }
-from '../../utils/getWeekStartDate';
 
 export const LessonsService = {
   async createLesson(data: CreateLessonDto) {

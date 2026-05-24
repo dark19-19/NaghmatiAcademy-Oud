@@ -194,30 +194,35 @@ export default function AddStudentModal({
                 label="الاسم الأول *"
                 value={firstName}
                 onChangeText={setFirstName}
+                placeholder="مجد.."
               />
 
               <AppInput
                 label="الاسم الأخير *"
                 value={lastName}
                 onChangeText={setLastName}
+                placeholder="درويش.."
               />
 
               <AppInput
                 label="معلومات التواصل"
                 value={contactInfo}
                 onChangeText={setContactInfo}
+                placeholder="رقم الهاتف أو حساب التواصل الاجتماعي.."
               />
 
               <AppInput
                 label="الموقع"
                 value={location}
                 onChangeText={setLocation}
+                placeholder="سلمية.."
               />
 
               <AppInput
                 label="الجنسية"
                 value={nationality}
                 onChangeText={setNationality}
+                placeholder="سوري.."
               />
 
               <AppInput
@@ -228,13 +233,14 @@ export default function AddStudentModal({
                 keyboardType="numeric"
               />
 
-              <AppInput label="ملاحظات" value={notes} onChangeText={setNotes} />
+              <AppInput label="ملاحظات" value={notes} onChangeText={setNotes} placeholder="أضف ملاحظاتك حول الطالب.." />
 
               <AppInput
                 label="إجمالي الدروس"
                 value={totalLessons}
                 onChangeText={setTotalLessons}
                 keyboardType="numeric"
+                placeholder="6"
               />
 
               <AppInput
@@ -242,6 +248,7 @@ export default function AddStudentModal({
                 value={lessonsPerWeek}
                 onChangeText={handleWeeklyLessonsChange}
                 keyboardType="numeric"
+                placeholder="2"
               />
 
               {lessonSchedules.map((lesson, index) => (

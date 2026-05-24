@@ -15,14 +15,15 @@ import { useEffect, useState } from "react";
 import AppInput from "../../components/AppInput/AppInput";
 import AppButton from "../../components/AppButton/AppButton";
 
-import { getStudents } from "../../api/students";
+import { getAllStudents, getStudents } from "../../api/students";
 import { createLesson } from "../../api/lessons";
 
 import { colors } from "../../theme/colors";
 import { spacing } from "../../theme/spacing";
 import { radius } from "../../theme/radius";
 import { typography } from "../../theme/typography";
-import DateTimePicker from "@react-native-community/datetimepicker";
+import AppTimePicker from "../../components/AppTimePicker/AppTimePicker";
+import { translateDay } from "../../utils/dayTranslation";
 
 interface Props {
   visible: boolean;
@@ -33,13 +34,19 @@ interface Props {
 }
 
 export default function AddLessonModal({ visible, onClose, onCreated }: Props) {
+    const days = [
+    "Sunday",
+    "Monday",
+    "Tuesday",
+    "Wednesday",
+    "Thursday",
+    "Friday",
+    "Saturday",
+  ];
+
+  const [lessonDay, setLessonDay] = useState("Sunday");
+
   const [students, setStudents] = useState<any[]>([]);
-
-  const [selectedDate, setSelectedDate] = useState(new Date());
-
-  const [showDatePicker, setShowDatePicker] = useState(false);
-
-  const [showTimePicker, setShowTimePicker] = useState(false);
 
   const [duration, setDuration] = useState("");
 
@@ -50,6 +57,7 @@ export default function AddLessonModal({ visible, onClose, onCreated }: Props) {
   const [notes, setNotes] = useState("");
 
   const [loading, setLoading] = useState(false);
+  const [lessonTime, setLessonTime] = useState("");
 
   useEffect(() => {
     loadStudents();
@@ -65,23 +73,15 @@ export default function AddLessonModal({ visible, onClose, onCreated }: Props) {
         })
       : [];
 
-  const formattedDate = selectedDate.toLocaleDateString("ar");
-
-  const formattedTime = selectedDate.toLocaleTimeString("ar", {
-    hour: "2-digit",
-    minute: "2-digit",
-  });
-
   async function loadStudents() {
     try {
-      const data = await getStudents();
+      const data = await getAllStudents();
 
       setStudents(data || []);
     } catch (err) {
       console.log(err);
     }
   }
-
   async function handleSubmit() {
     try {
       if (!selectedStudent || !duration) {
@@ -92,11 +92,12 @@ export default function AddLessonModal({ visible, onClose, onCreated }: Props) {
 
       setLoading(true);
 
+
       await createLesson({
         student_id: selectedStudent.id,
 
-        lesson_datetime: selectedDate.toISOString(),
-
+        lesson_day: lessonDay,
+        lesson_time: lessonTime,
         duration: Number(duration),
 
         notes,
@@ -120,7 +121,8 @@ export default function AddLessonModal({ visible, onClose, onCreated }: Props) {
 
   function resetForm() {
     setSelectedStudent(null);
-    setSelectedDate(new Date());
+    setLessonDay('')
+    setLessonTime('')
     setSearch("");
     setDuration("");
     setNotes("");
@@ -176,29 +178,46 @@ export default function AddLessonModal({ visible, onClose, onCreated }: Props) {
                 })}
               </View>
 
-              <Text style={styles.sectionLabel}>تاريخ الدرس *</Text>
+              <View>
+                <Text style={[styles.sectionLabel, {fontSize: typography.fontSize.md}]}>يوم الدرس</Text>
 
-              <TouchableOpacity
-                style={styles.dateButton}
-                onPress={() => setShowDatePicker(true)}
-              >
-                <Text style={styles.dateText}>{formattedDate}</Text>
-              </TouchableOpacity>
+                <View style={styles.daysContainer}>
+                  {days.map((day) => (
+                    <TouchableOpacity
+                      key={day}
+                      style={[
+                        styles.dayButton,
 
-              <Text style={styles.sectionLabel}>وقت الدرس *</Text>
+                        lessonDay === day && styles.dayButtonActive,
+                      ]}
+                      onPress={() => setLessonDay(day)}
+                    >
+                      <Text
+                        style={[
+                          styles.dayText,
 
-              <TouchableOpacity
-                style={styles.dateButton}
-                onPress={() => setShowTimePicker(true)}
-              >
-                <Text style={styles.dateText}>{formattedTime}</Text>
-              </TouchableOpacity>
+                          lessonDay === day && styles.dayTextActive,
+                        ]}
+                      >
+                        {translateDay(day)}
+                      </Text>
+                    </TouchableOpacity>
+                  ))}
+                </View>
+              </View>
+
+              <AppTimePicker
+                label="وقت الدرس"
+                value={lessonTime}
+                onChange={setLessonTime}
+              />
 
               <AppInput
-                label="مدة الدرس بالدقائق *"
+                label="مدة الدرس بالدقائق"
                 value={duration}
                 onChangeText={setDuration}
                 placeholder="60"
+                keyboardType="numeric"
               />
 
               <AppInput
@@ -224,49 +243,6 @@ export default function AddLessonModal({ visible, onClose, onCreated }: Props) {
           </View>
         </KeyboardAvoidingView>
       </View>
-      {showDatePicker && (
-        <DateTimePicker
-          value={selectedDate}
-          mode="date"
-          display="default"
-          onChange={(event, date) => {
-            setShowDatePicker(false);
-
-            if (date) {
-              const updated = new Date(selectedDate);
-
-              updated.setFullYear(
-                date.getFullYear(),
-                date.getMonth(),
-                date.getDate(),
-              );
-
-              setSelectedDate(updated);
-            }
-          }}
-        />
-      )}
-
-      {showTimePicker && (
-        <DateTimePicker
-          value={selectedDate}
-          mode="time"
-          display="default"
-          onChange={(event, date) => {
-            setShowTimePicker(false);
-
-            if (date) {
-              const updated = new Date(selectedDate);
-
-              updated.setHours(date.getHours());
-
-              updated.setMinutes(date.getMinutes());
-
-              setSelectedDate(updated);
-            }
-          }}
-        />
-      )}
     </Modal>
   );
 }
@@ -337,7 +313,6 @@ const styles = StyleSheet.create({
   sectionLabel: {
     marginBottom: spacing.sm,
     color: colors.textPrimary,
-    fontWeight: typography.fontWeight.medium,
   },
 
   dateButton: {
@@ -351,5 +326,37 @@ const styles = StyleSheet.create({
 
   dateText: {
     color: colors.textPrimary,
+  },
+
+  daysContainer: {
+    flexDirection: "row",
+
+    flexWrap: "wrap",
+
+    gap: 8,
+
+    marginBottom: 20,
+  },
+
+  dayButton: {
+    paddingHorizontal: 12,
+
+    paddingVertical: 8,
+
+    borderRadius: 10,
+  },
+
+  dayButtonActive: {
+    backgroundColor: colors.primary,
+  },
+
+  dayText: {
+    color: colors.textPrimary,
+  },
+
+  dayTextActive: {
+    color: colors.white,
+
+    fontWeight: "700",
   },
 });

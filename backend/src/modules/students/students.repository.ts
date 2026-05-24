@@ -216,11 +216,14 @@ export class StudentsRepository {
     const sql1 = `DELETE FROM payments WHERE student_id = ?`;
     await dbRun(sql1, [id]);
 
-    const sql2 = 'DELETE FROM lessons WHERE student_id = ?';
-    await dbRun(sql2, [id]);
+    const sql2 = `DELETE FROM lesson_attendance WHERE lesson_id IN (SELECT id FROM lessons WHERE student_id = ?)`
+    await dbRun(sql2, [id])
 
-    const sql3 = 'DELETE FROM students WHERE id = ?';
+    const sql3 = 'DELETE FROM lessons WHERE student_id = ?';
     await dbRun(sql3, [id]);
+
+    const sql4 = 'DELETE FROM students WHERE id = ?';
+    await dbRun(sql4, [id]);
   }
 
   async  getStudentLessons(
@@ -278,5 +281,13 @@ export class StudentsRepository {
     `,
     [studentId]
   );
+}
+async getAll(search: string) {
+  const sql= `SELECT * FROM students
+          WHERE
+          first_name LIKE ?
+          OR last_name LIKE ?
+          OR contact_info LIKE ?`
+  return dbAll(sql, [`%${search}%`,`%${search}%`,`%${search}%`])
 }
 }

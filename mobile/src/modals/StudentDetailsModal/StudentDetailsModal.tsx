@@ -110,24 +110,6 @@ export default function StudentDetailsModal({
     ]);
   }
 
-  function formatAttendanceDate(date: string) {
-    const parsed = new Date(date);
-
-    return parsed.toLocaleString("en-US", {
-      day: "2-digit",
-
-      month: "short",
-
-      year: "numeric",
-
-      hour: "numeric",
-
-      minute: "2-digit",
-
-      hour12: true,
-    });
-  }
-
   return (
     <Modal
       visible={visible}
@@ -299,8 +281,9 @@ export default function StudentDetailsModal({
         visible={editVisible}
         student={student}
         onClose={() => setEditVisible(false)}
-        onUpdated={() => {
-          onUpdated();
+        onUpdated={async () => {
+        
+          await loadStudentData()
 
           setEditVisible(false);
 

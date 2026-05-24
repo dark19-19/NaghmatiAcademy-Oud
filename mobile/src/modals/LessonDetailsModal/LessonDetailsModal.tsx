@@ -44,10 +44,6 @@ export default function LessonDetailsModal({
 }: Props) {
   const [completing, setCompleting] = useState(false);
 
-  const [attendance, setAttendance] = useState<any[]>([]);
-
-  const [loadingAttendance, setLoadingAttendance] = useState(false);
-
   useEffect(() => {
     if (!lesson) {
       return;
@@ -58,15 +54,10 @@ export default function LessonDetailsModal({
 
   async function loadAttendance() {
     try {
-      setLoadingAttendance(true);
-
       const res = await getLessonAttendance(lesson.id);
-
-      setAttendance(res.attendance);
     } catch (err) {
       console.log(err);
     } finally {
-      setLoadingAttendance(false);
     }
   }
 
@@ -116,24 +107,6 @@ export default function LessonDetailsModal({
         },
       },
     ]);
-  }
-
-  function formatAttendanceDate(date: string) {
-    const parsed = new Date(date);
-
-    return parsed.toLocaleString("en-US", {
-      day: "2-digit",
-
-      month: "short",
-
-      year: "numeric",
-
-      hour: "numeric",
-
-      minute: "2-digit",
-
-      hour12: true,
-    });
   }
 
   return (
@@ -193,24 +166,6 @@ export default function LessonDetailsModal({
                 <Text style={styles.value}>{lesson.notes}</Text>
               </View>
             )}
-
-            <View style={styles.attendanceContainer}>
-              <Text style={styles.attendanceTitle}>سجل الحضور</Text>
-
-              {loadingAttendance ? (
-                <Text>Loading...</Text>
-              ) : attendance.length === 0 ? (
-                <Text style={styles.emptyAttendance}>لا يوجد سجل حضور</Text>
-              ) : (
-                attendance.map((item) => (
-                  <View key={item.id} style={styles.attendanceItem}>
-                    <Text style={styles.attendanceDate}>
-                      {formatAttendanceDate(item.completed_at)}
-                    </Text>
-                  </View>
-                ))
-              )}
-            </View>
 
             <View style={styles.buttons}>
               <TouchableOpacity style={styles.closeButton} onPress={onClose}>

@@ -38,7 +38,7 @@ export default function AppInput({
         ]}
 
         placeholderTextColor={
-          colors.textSecondary
+          colors.textMuted
         }
 
         textAlign="right"

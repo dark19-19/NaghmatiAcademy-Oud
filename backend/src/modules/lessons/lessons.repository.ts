@@ -24,6 +24,13 @@ export const LessonsRepository = {
         data.notes || null,
       ],
     );
+
+    const student = await dbGet('SELECT * FROM students WHERE id = ?', [data.student_id])
+    const newLessonsNumber = student.total_lessons + 1;
+    const newWeelyLessons = student.lessons_per_week + 1;
+
+    await dbRun('UPDATE students SET total_lessons = ?', [newLessonsNumber])
+    await dbRun('UPDATE students SET lessons_per_week = ?', [newWeelyLessons])
   },
 
   async findAll() {
