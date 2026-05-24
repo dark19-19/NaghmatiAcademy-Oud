@@ -5,7 +5,6 @@ import {
   Text,
   FlatList,
   RefreshControl,
-  ScrollView,
   StyleSheet,
 } from "react-native";
 
@@ -239,14 +238,6 @@ function renderLesson({
 
                     <Text style={styles.cardValue}>
                       {dashboard.financial.remaining}
-                    </Text>
-                  </View>
-
-                  <View style={styles.card}>
-                    <Text style={styles.cardTitle}>الدروس المكتملة اليوم</Text>
-
-                    <Text style={styles.cardValue}>
-                      {dashboard.completedToday}
                     </Text>
                   </View>
                 </View>
