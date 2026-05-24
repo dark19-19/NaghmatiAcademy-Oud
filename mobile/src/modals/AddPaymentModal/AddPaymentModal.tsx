@@ -137,10 +137,16 @@ export default function AddPaymentModal({
   const formattedDate = paymentDate.toLocaleDateString("ar");
 
   const isFullyPaid =
-  selectedStudent &&
-  Number(
-    selectedStudent.remaining_amount
-  ) <= 0;
+    selectedStudent && Number(selectedStudent.remaining_amount) <= 0;
+
+  const paymentValue = Number(amount);
+
+  const exceedsRemaining =
+    selectedStudent && paymentValue > Number(selectedStudent.remaining_amount);
+
+  const invalidAmount =
+    amount.trim() !== "" &&
+    (isNaN(paymentValue) || paymentValue <= 0 || exceedsRemaining);
 
   return (
     <Modal
@@ -218,8 +224,18 @@ export default function AddPaymentModal({
                 placeholder={isFullyPaid ? "الدفع مكتمل" : "100"}
                 keyboardType="numeric"
                 editable={!isFullyPaid}
-                style={isFullyPaid ? { backgroundColor: colors.offWhite } : {backgroundColor: colors.white} }
+                style={
+                  isFullyPaid
+                    ? { backgroundColor: colors.offWhite }
+                    : { backgroundColor: colors.white }
+                }
               />
+
+              {exceedsRemaining && (
+                <Text style={styles.errorText}>
+                  لا يمكن إدخال مبلغ أكبر من المبلغ المتبقي
+                </Text>
+              )}
 
               <Text style={styles.label}>تاريخ الدفع</Text>
 
@@ -246,6 +262,7 @@ export default function AddPaymentModal({
                   <AppButton
                     title={loading ? "جاري الحفظ..." : "حفظ"}
                     onPress={handleCreate}
+                    disabled={invalidAmount || isFullyPaid}
                   />
                 </View>
               </View>
@@ -420,4 +437,13 @@ const styles = StyleSheet.create({
 
     fontWeight: "600",
   },
+  errorText: {
+  color: colors.error,
+
+  marginTop: -10,
+
+  marginBottom: 14,
+
+  fontWeight: "600",
+},
 });

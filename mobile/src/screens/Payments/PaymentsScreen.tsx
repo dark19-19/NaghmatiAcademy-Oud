@@ -18,7 +18,6 @@ import AddPaymentModal from "../../modals/AddPaymentModal/AddPaymentModal";
 
 import PaymentDetailsModal from "../../modals/PaymentDetailsModal/PaymentDetailsModal";
 
-import EditPaymentModal from "../../modals/EditPaymentModal/EditPaymentModal";
 
 import { colors } from "../../theme/colors";
 
@@ -124,13 +123,6 @@ export default function PaymentsScreen() {
             setEditVisible(true);
           }}
           onDeleted={loadPayments}
-        />
-
-        <EditPaymentModal
-          visible={editVisible}
-          payment={selectedPayment}
-          onClose={() => setEditVisible(false)}
-          onUpdated={loadPayments}
         />
       </SafeAreaView>
     </ScreenContainer>

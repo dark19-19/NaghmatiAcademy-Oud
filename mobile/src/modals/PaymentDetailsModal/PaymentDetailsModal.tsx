@@ -117,10 +117,6 @@ export default function PaymentDetailsModal({
                         </TouchableOpacity>
           
                         <View style={{ flex: 1 }}>
-                          <AppButton title="تعديل" onPress={() => onEdit()} />
-                        </View>
-          
-                        <View style={{ flex: 1 }}>
                           <AppButton title="حذف" onPress={handleDelete} />
                         </View>
                       </View>
