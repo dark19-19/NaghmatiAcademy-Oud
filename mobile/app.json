@@ -21,7 +21,8 @@
         "backgroundColor": "#ffffff"
       },
       "edgeToEdgeEnabled": true,
-      "predictiveBackGestureEnabled": false
+      "predictiveBackGestureEnabled": false,
+      "package": "com.dark1919.OudMajd"
     },
     "web": {
       "favicon": "./assets/favicon.jpg"
@@ -30,6 +31,11 @@
       "expo-sqlite",
       "expo-font",
       "@react-native-community/datetimepicker"
-    ]
+    ],
+    "extra": {
+      "eas": {
+        "projectId": "c09ebce6-f029-4f0a-b9d0-28ec78f7387f"
+      }
+    }
   }
 }
