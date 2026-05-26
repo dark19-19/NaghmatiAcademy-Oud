@@ -54,7 +54,7 @@ export default function PaymentsScreen() {
 
       const data = await getPayments();
 
-      setPayments(data.payments || []);
+      setPayments(data || []);
     } catch (err) {
       console.log(err);
     } finally {

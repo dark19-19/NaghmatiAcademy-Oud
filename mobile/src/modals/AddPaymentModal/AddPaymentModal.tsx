@@ -123,15 +123,13 @@ export default function AddPaymentModal({
   }
 
   function resetForm() {
+    setLoading(false);
     setSearch("");
-
     setSelectedStudent(null);
-
     setAmount("");
-
     setNotes("");
-
     setPaymentDate(new Date());
+    setShowDatePicker(false);
   }
 
   const formattedDate = paymentDate.toLocaleDateString("ar");
@@ -438,12 +436,12 @@ const styles = StyleSheet.create({
     fontWeight: "600",
   },
   errorText: {
-  color: colors.error,
+    color: colors.error,
 
-  marginTop: -10,
+    marginTop: -10,
 
-  marginBottom: 14,
+    marginBottom: 14,
 
-  fontWeight: "600",
-},
+    fontWeight: "600",
+  },
 });

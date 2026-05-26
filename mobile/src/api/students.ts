@@ -1,99 +1,115 @@
-import { api } from "./client";
+import { StudentsService } from "../modules/students/students.service";
+const studentService = new StudentsService();
 
+export interface LessonScheduleDto {
+  lesson_day: string;
+
+  lesson_time: string;
+
+  duration: number;
+}
 export interface Student {
   id: number;
-
   first_name: string;
+
   last_name: string;
 
   contact_info?: string;
+
   location?: string;
+
   nationality?: string;
 
   total_amount: number;
 
-  start_date?: string;
+  total_lessons: number;
+
+  remaining_lessons: number;
 
   lessons_per_week?: number;
+  start_date?: string;
+
+  lesson_schedules?: LessonScheduleDto[];
+
+  paid_amount?: number;
+  remaining_amount?: number;
+  notes?: string;
+}
+export interface CreateStudentDto {
+  first_name: string;
+
+  last_name: string;
+
+  contact_info?: string;
+
+  location?: string;
+
+  nationality?: string;
+
+  total_amount: number;
+
+  total_lessons: number;
+
+  remaining_lessons: number;
+
+  lessons_per_week?: number;
+  start_date?: string;
+
+  lesson_schedules: LessonScheduleDto[];
 
   notes?: string;
-
-  created_at: string;
-  updated_at: string;
 }
 
-export interface CreateStudentDTO {
-  first_name: string;
-  last_name: string;
+export interface UpdateStudentDto {
+  first_name?: string;
+
+  last_name?: string;
 
   contact_info?: string;
+
   location?: string;
+
   nationality?: string;
 
-  total_amount: number;
+  total_amount?: number;
 
-  start_date?: string;
+  total_lessons?: number;
 
+  remaining_lessons?: number;
   lessons_per_week?: number;
-
-  notes?: string;
+  start_date?: string;
 }
 export async function getAllStudents(search = "") {
-  const response = await api.get<Student[]>("/students/all", {
-    params: {
-      search,
-    },
-  });
-  return response.data;
+  return await studentService.getAll(search);
 }
 
 export async function getStudents(page = 1, limit = 10, search = "") {
-  const response = await api.get<Student[]>("/students", {
-    params: {
-      page,
-      limit,
-      search,
-    },
-  });
-
-  return response.data;
+  return await studentService.getStudents(page, limit, search);
 }
 
-export async function createStudent(data: CreateStudentDTO) {
-  const response = await api.post("/students", data);
-
-  return response.data;
+export async function createStudent(data: CreateStudentDto) {
+  return await studentService.createStudent(data);
 }
 
 export async function updateStudent(
   id: number,
-  data: Partial<CreateStudentDTO>,
+  data: Partial<CreateStudentDto>,
 ) {
-  const response = await api.patch(`/students/${id}`, data);
-
-  return response.data;
+  return await studentService.updateStudent(id, data);
 }
 
 export async function deleteStudent(id: number) {
-  const response = await api.delete(`/students/${id}`);
-
-  return response.data;
+  return await studentService.deleteStudent(id);
 }
 
 export async function getStudentLessons(studentId: number) {
-  const res = await api.get(`/students/${studentId}/lessons`);
-
-  return res.data;
+  return await studentService.getStudentLessons(studentId);
 }
 
 export async function getStudentAttendance(studentId: number) {
-  const res = await api.get(`/students/${studentId}/attendance`);
-
-  return res.data;
+  return await studentService.getStudentAttendance(studentId);
 }
 
 export async function getStudentPayments(studentId: number) {
-  const res = await api.get(`/students/${studentId}/payments`);
-
-  return res.data;
+  return await studentService.getStudentPayments(studentId);
 }

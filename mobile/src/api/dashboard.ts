@@ -1,10 +1,5 @@
-import {api} from './client'
+import * as dashboardService from '../modules/dashboard/dashboard.service'
 
 export async function getDashboard() {
-  const res =
-    await api.get(
-      `/dashboard`
-    );
-
-  return res.data;
+  return await dashboardService.getDashboard()
 }

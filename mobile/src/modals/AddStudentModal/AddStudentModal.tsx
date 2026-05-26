@@ -70,31 +70,33 @@ export default function AddStudentModal({
 
     if (isNaN(count) || count <= 0) {
       setLessonSchedules([]);
+      setAvailabilityMap({});
 
       return;
     }
 
-    const schedules = Array.from({ length: count }, () => ({
-      lesson_day: "Sunday",
+    const defaultDays = [
+      "Sunday",
+      "Monday",
+      "Tuesday",
+      "Wednesday",
+      "Thursday",
+      "Friday",
+      "Saturday",
+    ];
 
+    const schedules = Array.from({ length: count }, (_, index) => ({
+      lesson_day: defaultDays[index % defaultDays.length],
       lesson_time: "1:00 PM",
-
       duration: "30",
     }));
 
     setLessonSchedules(schedules);
-    schedules.forEach(
-  (
-    lesson,
-    index
-  ) => {
-    checkAvailability(
-      index,
-      lesson.lesson_day,
-      lesson.lesson_time
-    );
-  }
-);
+    setAvailabilityMap({});
+
+    schedules.forEach((lesson, index) => {
+      checkAvailability(index, lesson.lesson_day, lesson.lesson_time);
+    });
   }
   async function checkAvailability(index: number, day: string, time: string) {
     if (!day || !time) {
@@ -116,7 +118,14 @@ export default function AddStudentModal({
 
   async function handleSubmit() {
     try {
-      if (!firstName.trim() || !lastName.trim() || !totalAmount.trim() || !totalLessons.trim() || !lessonsPerWeek.trim() || !lessonSchedules) {
+      if (
+        !firstName.trim() ||
+        !lastName.trim() ||
+        !totalAmount.trim() ||
+        !totalLessons.trim() ||
+        !lessonsPerWeek.trim() ||
+        !lessonSchedules
+      ) {
         Alert.alert("خطأ", "يرجى تعبئة الحقول المطلوبة");
 
         return;
@@ -179,6 +188,7 @@ export default function AddStudentModal({
   }
 
   function resetForm() {
+    setLoading(false);
     setFirstName("");
     setLastName("");
     setContactInfo("");
@@ -187,6 +197,9 @@ export default function AddStudentModal({
     setTotalAmount("");
     setLessonsPerWeek("");
     setNotes("");
+    setTotalLessons("");
+    setLessonSchedules([]);
+    setAvailabilityMap({});
   }
 
   const days = [
@@ -199,7 +212,16 @@ export default function AddStudentModal({
     "Saturday",
   ];
 
-  const hasConflict = Object.values(availabilityMap).includes(false);
+  const duplicateScheduleKeys = lessonSchedules.map(
+    (lesson) => `${lesson.lesson_day}:${lesson.lesson_time}`,
+  );
+
+  const hasDuplicateSchedule =
+    new Set(duplicateScheduleKeys).size !== duplicateScheduleKeys.length;
+
+  const hasConflict =
+    Object.values(availabilityMap).includes(false) || hasDuplicateSchedule;
+
   return (
     <Modal
       visible={visible}
@@ -381,6 +403,12 @@ export default function AddStudentModal({
                   />
                 </View>
               ))}
+
+              {hasDuplicateSchedule && (
+                <Text style={{ color: colors.error, marginBottom: 12 }}>
+                  يوجد موعد درس مكرر في الجدول
+                </Text>
+              )}
 
               <View style={styles.buttons}>
                 <TouchableOpacity style={styles.cancelButton} onPress={onClose}>

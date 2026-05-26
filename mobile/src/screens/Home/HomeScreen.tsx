@@ -1,12 +1,6 @@
 import React, { useCallback, useEffect, useState } from "react";
 
-import {
-  View,
-  Text,
-  FlatList,
-  RefreshControl,
-  StyleSheet,
-} from "react-native";
+import { View, Text, FlatList, RefreshControl, StyleSheet } from "react-native";
 
 import { useFocusEffect } from "@react-navigation/native";
 
@@ -83,14 +77,10 @@ export default function HomeScreen() {
 
   const [loading, setLoading] = useState(true);
 
-  const [selectedLesson,
-  setSelectedLesson] =
-    useState<any>(null);
+  const [selectedLesson, setSelectedLesson] = useState<any>(null);
 
-const [detailsVisible,
-  setDetailsVisible] =
-    useState(false);
-    const [editVisible, setEditVisible] = useState(false);
+  const [detailsVisible, setDetailsVisible] = useState(false);
+  const [editVisible, setEditVisible] = useState(false);
 
   /*
   LOAD TODAY LESSONS
@@ -100,7 +90,7 @@ const [detailsVisible,
     try {
       const res = await getTodayLessons();
 
-      setTodayLessons(res.lessons || []);
+      setTodayLessons(res || []);
     } catch (err) {
       console.log("TODAY LESSONS ERROR:", err);
     }
@@ -168,27 +158,18 @@ const [detailsVisible,
   /*
   RENDER LESSON
   */
-function renderLesson({
-  item,
-}: {
-  item: Lesson;
-}) {
-  return (
-    <LessonCard
-      lesson={item}
+  function renderLesson({ item }: { item: Lesson }) {
+    return (
+      <LessonCard
+        lesson={item}
+        onPress={() => {
+          setSelectedLesson(item);
 
-      onPress={() => {
-        setSelectedLesson(
-          item
-        );
-
-        setDetailsVisible(
-          true
-        );
-      }}
-    />
-  );
-}
+          setDetailsVisible(true);
+        }}
+      />
+    );
+  }
 
   /*
   UI
@@ -287,36 +268,32 @@ function renderLesson({
             TODAY LESSONS TITLE
             */}
 
-            <Text style={styles.sectionTitle}>دروس اليوم</Text>
-          </View>
-        }
-        contentContainerStyle={styles.listContent}
-        ListEmptyComponent={!loading ? <Text>لا توجد دروس اليوم</Text> : null}
-      />
-    </View>
-    <LessonDetailsModal
-  visible={detailsVisible}
-
-  lesson={selectedLesson}
-
-  onClose={() =>
-    setDetailsVisible(
-      false
-    )
-  }
-  onEdit={() => {
-    setEditVisible(true)
-    setDetailsVisible(false)
-  }}
-  onDeleted={initializeHome}
-/>
-<EditLessonModal
+                <Text style={styles.sectionTitle}>دروس اليوم</Text>
+              </View>
+            }
+            contentContainerStyle={styles.listContent}
+            ListEmptyComponent={
+              !loading ? <Text>لا توجد دروس اليوم</Text> : null
+            }
+          />
+        </View>
+        <LessonDetailsModal
+          visible={detailsVisible}
+          lesson={selectedLesson}
+          onClose={() => setDetailsVisible(false)}
+          onEdit={() => {
+            setEditVisible(true);
+            setDetailsVisible(false);
+          }}
+          onDeleted={initializeHome}
+        />
+        <EditLessonModal
           visible={editVisible}
           lesson={selectedLesson}
           onClose={() => setEditVisible(false)}
           onUpdated={initializeHome}
         />
-    </SafeAreaView>
+      </SafeAreaView>
     </ScreenContainer>
   );
 }

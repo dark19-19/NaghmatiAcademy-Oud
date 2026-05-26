@@ -26,9 +26,7 @@ import { getStudentLessons, getStudentAttendance } from "../../api/students";
 import { translateDay } from "../../utils/dayTranslation";
 import { getStudentPayments } from "../../api/students";
 
-import {
-  formatDateArabic,
-} from '../../utils/formatDateArabic';
+import { formatDateArabic } from "../../utils/formatDateArabic";
 
 interface Props {
   visible: boolean;
@@ -64,19 +62,21 @@ export default function StudentDetailsModal({
 
   async function loadStudentData() {
     try {
+      const studentId = student!.id;
+
       const [lessonsRes, attendanceRes, paymentsRes] = await Promise.all([
-        getStudentLessons(student.id),
+        getStudentLessons(studentId),
 
-        getStudentAttendance(student.id),
+        getStudentAttendance(studentId),
 
-        getStudentPayments(student.id),
+        getStudentPayments(studentId),
       ]);
 
-      setLessons(lessonsRes.lessons);
+      setLessons(lessonsRes || []);
 
-      setAttendance(attendanceRes.attendance);
+      setAttendance(attendanceRes || []);
 
-      setPayments(paymentsRes.payments);
+      setPayments(paymentsRes || []);
     } catch (err) {
       console.log(err);
     }
@@ -95,7 +95,7 @@ export default function StudentDetailsModal({
 
         onPress: async () => {
           try {
-            await deleteStudent(student.id);
+            await deleteStudent(student!.id);
 
             Alert.alert("نجاح", "تم حذف الطالب");
 
@@ -247,7 +247,9 @@ export default function StudentDetailsModal({
                 payments.map((payment) => (
                   <View key={payment.id} style={styles.infoCard}>
                     <Text>المبلغ: {payment.amount} $</Text>
-                    <Text>التاريخ: {formatDateArabic(payment.payment_date)}</Text>
+                    <Text>
+                      التاريخ: {formatDateArabic(payment.payment_date)}
+                    </Text>
                   </View>
                 ))
               )}
@@ -282,8 +284,7 @@ export default function StudentDetailsModal({
         student={student}
         onClose={() => setEditVisible(false)}
         onUpdated={async () => {
-        
-          await loadStudentData()
+          await loadStudentData();
 
           setEditVisible(false);
 

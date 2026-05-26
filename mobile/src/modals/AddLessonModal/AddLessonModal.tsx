@@ -124,12 +124,15 @@ export default function AddLessonModal({ visible, onClose, onCreated }: Props) {
   }
 
   function resetForm() {
+    setLoading(false);
     setSelectedStudent(null);
-    setLessonDay("");
-    setLessonTime("");
+    setLessonDay("Sunday");
+    setLessonTime("1:00 PM");
     setSearch("");
     setDuration("");
     setNotes("");
+    setIsAvailable(true);
+    setCheckingAvailability(false);
   }
 
   useEffect(() => {
@@ -154,44 +157,27 @@ export default function AddLessonModal({ visible, onClose, onCreated }: Props) {
     check();
   }, [lessonDay, lessonTime]);
 
-  async function
-checkAvailability(
-  day: string,
-  time: string
-) {
-  try {
-    setCheckingAvailability(
-      true
-    );
+  async function checkAvailability(day: string, time: string) {
+    try {
+      setCheckingAvailability(true);
 
-    const res =
-      await checkLessonAvailability(
-        day,
-        time
-      );
+      const res = await checkLessonAvailability(day, time);
 
-    setIsAvailable(
-      res.available
-    );
-  } catch (err) {
-    console.log(err);
-  } finally {
-    setCheckingAvailability(
-      false
-    );
+      setIsAvailable(res.available);
+    } catch (err) {
+      console.log(err);
+    } finally {
+      setCheckingAvailability(false);
+    }
   }
-}
 
   useEffect(() => {
-  if (!visible) {
-    return;
-  }
+    if (!visible) {
+      return;
+    }
 
-  checkAvailability(
-    lessonDay,
-    lessonTime
-  );
-}, [visible]);
+    checkAvailability(lessonDay, lessonTime);
+  }, [visible]);
 
   return (
     <Modal

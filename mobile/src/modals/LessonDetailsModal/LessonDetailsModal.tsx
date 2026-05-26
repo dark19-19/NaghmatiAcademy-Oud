@@ -22,6 +22,7 @@ import { completeLesson } from "../../api/lessons";
 import { getLessonAttendance } from "../../api/lessons";
 
 import { translateDay } from "../../utils/dayTranslation";
+import { getWeekStartDate } from "../../utils/getWeekStartDate";
 
 interface Props {
   visible: boolean;
@@ -43,6 +44,7 @@ export default function LessonDetailsModal({
   onDeleted,
 }: Props) {
   const [completing, setCompleting] = useState(false);
+  const [attendanceThisWeek, setAttendanceThisWeek] = useState(false);
 
   useEffect(() => {
     if (!lesson) {
@@ -55,6 +57,17 @@ export default function LessonDetailsModal({
   async function loadAttendance() {
     try {
       const res = await getLessonAttendance(lesson.id);
+      const weekStartDate = getWeekStartDate();
+
+      const hasThisWeek =
+        Array.isArray(res) &&
+        res.some(
+          (item: any) =>
+            item.week_start_date === weekStartDate ||
+            new Date(item.completed_at) >= new Date(weekStartDate),
+        );
+
+      setAttendanceThisWeek(hasThisWeek);
     } catch (err) {
       console.log(err);
     } finally {
@@ -155,7 +168,12 @@ export default function LessonDetailsModal({
             <View style={styles.section}>
               <Text style={styles.label}>الحالة</Text>
               <Text style={styles.value}>
-                {lesson.is_completed ? "مكتمل" : "جاري"}
+                {lesson.remaining_lessons !== undefined &&
+                lesson.remaining_lessons <= 0
+                  ? "منتهي"
+                  : lesson.is_completed
+                    ? "مكتمل"
+                    : "جاري"}
               </Text>
             </View>
 
@@ -183,10 +201,19 @@ export default function LessonDetailsModal({
                 <TouchableOpacity
                   style={styles.completeButton}
                   onPress={handleCompleteLesson}
-                  disabled={completing}
+                  disabled={
+                    completing ||
+                    attendanceThisWeek ||
+                    (lesson.remaining_lessons !== undefined &&
+                      lesson.remaining_lessons <= 0)
+                  }
                 >
                   <Text style={styles.completeText}>
-                    {completing ? "جاري الإكمال..." : "إكمال الدرس"}
+                    {completing
+                      ? "جاري الإكمال..."
+                      : attendanceThisWeek
+                        ? "تم إكمال الدرس هذا الأسبوع"
+                        : "إكمال الدرس"}
                   </Text>
                 </TouchableOpacity>
               )}

@@ -1,42 +1,16 @@
-import { api } from './client';
-
+import { paymentsService } from "../modules/payments/payments.service";
 export async function getPayments() {
-  const res = await api.get(
-    `/payments`
-  );
-
-  return res.data;
+  return await paymentsService.findAll()
 }
 
-export async function createPayment(
-  data: any
-) {
-  const res = await api.post(
-    `/payments`,
-    data
-  );
-
-  return res.data;
+export async function createPayment(data: any) {
+  return await paymentsService.create(data)
 }
 
-export async function updatePayment(
-  id: number,
-  data: any
-) {
-  const res = await api.patch(
-    `/payments/${id}`,
-    data
-  );
-
-  return res.data;
+export async function updatePayment(id: number, data: any) {
+  return await paymentsService.update(id, data)
 }
 
-export async function deletePayment(
-  id: number
-) {
-  const res = await api.delete(
-    `/payments/${id}`
-  );
-
-  return res.data;
+export async function deletePayment(id: number) {
+  return await paymentsService.delete(id)
 }

@@ -17,7 +17,7 @@ import DateTimePicker from "@react-native-community/datetimepicker";
 import AppInput from "../../components/AppInput/AppInput";
 import AppButton from "../../components/AppButton/AppButton";
 
-import { updateLesson } from "../../api/lessons";
+import { checkLessonAvailability, updateLesson } from "../../api/lessons";
 
 import { colors } from "../../theme/colors";
 import { spacing } from "../../theme/spacing";
@@ -65,6 +65,10 @@ export default function EditLessonModal({
 
   const [loading, setLoading] = useState(false);
 
+  const [isAvailable, setIsAvailable] = useState(true);
+
+  const [checkingAvailability, setCheckingAvailability] = useState(false);
+
   useEffect(() => {
     if (!lesson) {
       return;
@@ -78,6 +82,35 @@ export default function EditLessonModal({
 
     setNotes(lesson.notes || "");
   }, [lesson]);
+
+  async function checkAvailability() {
+    if (!lessonDay || !lessonTime) {
+      return;
+    }
+
+    try {
+      setCheckingAvailability(true);
+      const res = await checkLessonAvailability(
+        lessonDay,
+        lessonTime,
+        lesson.id,
+      );
+      setIsAvailable(res.available);
+    } catch (err) {
+      console.log(err);
+      setIsAvailable(false);
+    } finally {
+      setCheckingAvailability(false);
+    }
+  }
+
+  useEffect(() => {
+    if (!lesson || !lessonDay || !lessonTime) {
+      return;
+    }
+
+    checkAvailability();
+  }, [lessonDay, lessonTime, lesson]);
 
   async function handleUpdate() {
     try {
@@ -93,7 +126,7 @@ export default function EditLessonModal({
         notes,
       });
 
-      Alert.alert("Success", "Lesson updated successfully");
+      Alert.alert("نجاح", "تم تعديل الدرس بنجاح");
 
       onUpdated();
 
@@ -101,7 +134,7 @@ export default function EditLessonModal({
     } catch (err) {
       console.log(err);
 
-      Alert.alert("Error", "Failed to update lesson");
+      Alert.alert("خطأ", "فشل تعديل الدرس");
     } finally {
       setLoading(false);
     }
@@ -167,6 +200,32 @@ export default function EditLessonModal({
                 onChange={setLessonTime}
               />
 
+              <View
+                style={{
+                  marginBottom: 16,
+                }}
+              >
+                {checkingAvailability ? (
+                  <Text>جاري التحقق...</Text>
+                ) : isAvailable ? (
+                  <Text
+                    style={{
+                      color: colors.success,
+                    }}
+                  >
+                    الموعد متاح
+                  </Text>
+                ) : (
+                  <Text
+                    style={{
+                      color: colors.error,
+                    }}
+                  >
+                    الموعد محجوز
+                  </Text>
+                )}
+              </View>
+
               <AppInput
                 label="مدة الدرس"
                 value={duration}
@@ -190,6 +249,13 @@ export default function EditLessonModal({
                   <AppButton
                     title={loading ? "جاري الحفظ..." : "حفظ التعديلات"}
                     onPress={handleUpdate}
+                    disabled={
+                      loading ||
+                      checkingAvailability ||
+                      !isAvailable ||
+                      !lessonDay ||
+                      !lessonTime
+                    }
                   />
                 </View>
               </View>

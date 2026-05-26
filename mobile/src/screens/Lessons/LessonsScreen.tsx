@@ -206,7 +206,7 @@ export default function LessonsScreen() {
             showsVerticalScrollIndicator={false}
             ListEmptyComponent={
               <View style={styles.emptyContainer}>
-                <Text style={styles.emptyText}>No lessons found</Text>
+                <Text style={styles.emptyText}>لا يوجد دروس</Text>
               </View>
             }
           />
