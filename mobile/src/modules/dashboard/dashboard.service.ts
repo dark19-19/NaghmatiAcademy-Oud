@@ -1,47 +1,38 @@
-import * as dashboardRepository
-from './dashboard.repository';
+import * as dashboardRepository from "./dashboard.repository";
 
 export async function getDashboard() {
-  const [
-    financial,
-    nearFinish,
-    completedToday,
-    weeklyLoad,
-  ] = await Promise.all([
-    dashboardRepository
-      .getFinancialSummary(),
+  const [financial, nearFinish, completedToday, weeklyLoad] = await Promise.all(
+    [
+      dashboardRepository.getFinancialSummary(),
 
-    dashboardRepository
-      .getStudentsNearFinish(),
+      dashboardRepository.getStudentsNearFinish(),
 
-    dashboardRepository
-      .getCompletedLessonsToday(),
+      dashboardRepository.getCompletedLessonsToday(),
 
-    dashboardRepository
-      .getWeeklyLoad(),
-  ]);
+      dashboardRepository.getWeeklyLoad(),
+    ],
+  );
+
+  const financialSummary = financial as {
+    total_amount: number;
+    total_paid: number;
+  } | null;
+  const completedSummary = completedToday as { count: number } | null;
 
   return {
     financial: {
-      total_amount:
-        financial?.total_amount || 0,
+      total_amount: financialSummary?.total_amount || 0,
 
-      total_paid:
-        financial?.total_paid || 0,
+      total_paid: financialSummary?.total_paid || 0,
 
       remaining:
-        (
-          financial?.total_amount || 0
-        ) -
-        (
-          financial?.total_paid || 0
-        ),
+        (financialSummary?.total_amount || 0) -
+        (financialSummary?.total_paid || 0),
     },
 
     nearFinish,
 
-    completedToday:
-      completedToday?.count || 0,
+    completedToday: completedSummary?.count || 0,
 
     weeklyLoad,
   };
