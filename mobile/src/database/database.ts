@@ -29,7 +29,6 @@ export function closeDatabase() {
 }
 
 export function reopenDatabase() {
-  // Expo SQLite doesn't fully "reopen" like native DBs
-  // so we just re-import the instance
+  db = SQLite.openDatabaseSync(DB_NAME);
   return db;
 }

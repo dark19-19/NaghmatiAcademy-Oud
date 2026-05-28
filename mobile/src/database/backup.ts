@@ -188,8 +188,7 @@ export async function exportDatabaseToPublicFolder(name?: string) {
 
     let targetDirectoryUri = permission.directoryUri;
     try {
-      // Create the default folder inside the chosen directory.
-      targetDirectoryUri = await saf.createDirectoryAsync(
+      targetDirectoryUri = await (saf as any).createDirectoryAsync(
         permission.directoryUri,
         defaultFolderName,
       );
@@ -321,8 +320,7 @@ async function getBackupDirectoryUri() {
 
   try {
     targetUri =
-      await FileSystem.StorageAccessFramework
-        .createDirectoryAsync(
+      await (FileSystem.StorageAccessFramework as any).createDirectoryAsync(
           permission.directoryUri,
           "Oud-Backup"
         );

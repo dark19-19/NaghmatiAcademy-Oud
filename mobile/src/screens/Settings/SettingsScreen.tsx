@@ -69,6 +69,7 @@ async function handleImport(backupUri?: string) {
           type: [
             "application/octet-stream",
             "application/x-sqlite3",
+            "application/vnd.sqlite3",
           ],
           copyToCacheDirectory: true,
           multiple: false,
@@ -78,14 +79,28 @@ async function handleImport(backupUri?: string) {
 
       if (result.canceled) return;
 
-      selectedUri =
-        result.assets?.[0]?.uri;
+      const asset = result.assets?.[0];
+      selectedUri = asset?.uri;
 
       if (!selectedUri) {
         Alert.alert(
           "خطأ",
           "لم يتم اختيار ملف صحيح"
         );
+        return;
+      }
+
+      const name =
+        asset?.name ||
+        decodeURIComponent(selectedUri.split("/").pop() || "");
+      const lower = name.toLowerCase();
+      const ok =
+        lower.endsWith(".db") ||
+        lower.endsWith(".sqlite") ||
+        lower.endsWith(".sqlite3");
+
+      if (!ok) {
+        Alert.alert("خطأ", "يرجى اختيار ملف قاعدة بيانات (.db)");
         return;
       }
     }
@@ -185,7 +200,10 @@ async function handleImport(backupUri?: string) {
             </View>
 
             <View style={{ marginBottom: spacing.lg }}>
-              <AppButton title="استيراد نسخة احتياطية" onPress={handleImport} />
+              <AppButton
+                title="استيراد نسخة احتياطية"
+                onPress={() => handleImport()}
+              />
             </View>
 
             <Text style={styles.subtitle}>النسخ الاحتياطية</Text>
