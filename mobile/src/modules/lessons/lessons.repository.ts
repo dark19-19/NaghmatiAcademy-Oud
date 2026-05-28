@@ -183,12 +183,6 @@ AS attended_this_week
         OR is_active = 'true'
         OR is_active IS NULL
       )
-      AND NOT EXISTS (
-        SELECT 1
-        FROM lesson_attendance la
-        WHERE la.lesson_id = lessons.id
-        AND datetime(la.completed_at) >= datetime('now', '-6 days')
-      )
       ${excludeLessonId ? "AND id != ?" : ""}
 
       LIMIT 1
