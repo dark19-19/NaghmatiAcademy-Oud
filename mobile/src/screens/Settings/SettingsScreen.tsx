@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { View, Text, StyleSheet, Alert, FlatList } from "react-native";
+import { View, Text, StyleSheet, Alert, ScrollView } from "react-native";
 import AppButton from "../../components/AppButton/AppButton";
 import backup from "../../database/backup";
 // @ts-ignore
@@ -15,24 +15,8 @@ import { radius } from "../../theme";
 import { reloadDatabase } from "../../database/database";
 
 export default function SettingsScreen() {
-  const [backups, setBackups] = useState<string[]>([]);
   const [loading, setLoading] = useState(false);
 
-  async function refresh() {
-    setLoading(true);
-    try {
-      const items = await backup.listBackups();
-      setBackups(items || []);
-    } catch (err) {
-      console.log(err);
-    } finally {
-      setLoading(false);
-    }
-  }
-
-  useEffect(() => {
-    refresh();
-  }, []);
 
   async function handleExport() {
     Alert.alert("تصدير النسخة الاحتياطية", "اختر طريقة الحفظ", [
@@ -131,7 +115,6 @@ async function handleImport(backupUri?: string) {
                   "تم استعادة النسخة"
                 );
 
-                await refresh();
               } else {
                 Alert.alert(
                   "خطأ",
@@ -157,31 +140,6 @@ async function handleImport(backupUri?: string) {
     console.log("import pick error", err);
   }
 }
-  async function handleDelete(uri: string) {
-    Alert.alert("حذف النسخة", "هل ترغب بحذف النسخة؟", [
-      { text: "إلغاء", style: "cancel" },
-      {
-        text: "حذف",
-        style: "destructive",
-        onPress: async () => {
-          setLoading(true);
-          try {
-            const res = await backup.deleteBackup(uri);
-            if (res.success) {
-              await refresh();
-            } else {
-              Alert.alert("خطأ", res.error || "فشل الحذف");
-            }
-          } catch (err) {
-            console.log(err);
-            Alert.alert("خطأ", "فشل الحذف");
-          } finally {
-            setLoading(false);
-          }
-        },
-      },
-    ]);
-  }
 
   const version = "1.0.0";
 
@@ -189,9 +147,10 @@ async function handleImport(backupUri?: string) {
     <ScreenContainer>
       <SafeAreaView style={styles.container}>
         <AppHeader />
-        <View style={styles.content}>
+        <ScrollView style={styles.content} contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
           <Text style={styles.title}>الإعدادات</Text>
           <View style={styles.card}>
+            <Text style={styles.cardLabel}>النسخ الاحتياطي</Text>
             <View style={{ marginBottom: spacing.lg }}>
               <AppButton
                 title={loading ? "جاري..." : "تصدير قاعدة البيانات"}
@@ -205,33 +164,27 @@ async function handleImport(backupUri?: string) {
                 onPress={() => handleImport()}
               />
             </View>
-
-            <Text style={styles.subtitle}>النسخ الاحتياطية</Text>
-
-            <FlatList
-              data={backups}
-              keyExtractor={(item) => item}
-              showsVerticalScrollIndicator={true}
-              persistentScrollbar={true}
-              renderItem={({ item }) => (
-                <View style={styles.backupItem}>
-                  <Text style={styles.backupText}>
-                    {decodeURIComponent(item.split("/").pop() || "")}
-                  </Text>
-                  <View style={{ flexDirection: "row", gap: 8 }}>
-                    <AppButton
-                      title="استعادة"
-                      onPress={() => handleImport(item)}
-                    />
-                    <AppButton title="حذف" onPress={() => handleDelete(item)} />
-                  </View>
-                </View>
-              )}
-              ListEmptyComponent={() => <Text>لا توجد نسخ احتياطية</Text>}
-            />
           </View>
-        </View>
 
+          <View style={[styles.card]}>
+            <Text style={styles.cardLabel}>حول التطبيق</Text>
+            <View style={styles.featureCard}>
+              <Text style={styles.featureTitle}>إدارة الطلاب</Text>
+              <Text style={styles.featureDesc}>إضافة وتعديل ومتابعة بيانات الطلاب ومواعيدهم بسهولة</Text>
+            </View>
+            <View style={styles.featureCard}>
+              <Text style={styles.featureTitle}>إدارة الدروس</Text>
+              <Text style={styles.featureDesc}>جدولة الدروس وتتبع الحضور بشكل يومي ومنظم</Text>
+            </View>
+            <View style={styles.featureCard}>
+              <Text style={styles.featureTitle}>إدارة المدفوعات</Text>
+              <Text style={styles.featureDesc}>تسجيل المدفوعات وتتبع الأقساط والديون بدقة</Text>
+            </View>
+            <View style={styles.featureCard}>
+              <Text style={styles.featureTitle}>التقارير والإحصائيات</Text>
+              <Text style={styles.featureDesc}>لوحة تحكم شاملة بتقارير دقيقة عن الأداء والإيرادات</Text>
+            </View>
+          </View>
         <View style={styles.footer}>
           <Text style={styles.footerText}>
             Powered by{" "}
@@ -248,6 +201,8 @@ async function handleImport(backupUri?: string) {
             <Text style={{ color: colors.primaryDark }}>{version}</Text>
           </Text>
         </View>
+        </ScrollView>
+
       </SafeAreaView>
     </ScreenContainer>
   );
@@ -283,7 +238,6 @@ const styles = StyleSheet.create({
     maxWidth: "50%",
   },
   card: {
-    flex: 1,
     backgroundColor: colors.white,
 
     borderRadius: radius.lg,
@@ -292,13 +246,38 @@ const styles = StyleSheet.create({
 
     marginBottom: spacing.md,
 
-    justifyContent: "center",
-
     borderWidth: 1,
     borderColor: colors.border,
   },
+  cardLabel: {
+    color: colors.textPrimary,
+    marginBottom: spacing.md,
+    fontSize: typography.fontSize.md,
+    fontWeight: typography.fontWeight.semiBold
+  },
   content: {
     flex: 1,
+  },
+  scrollContent: {
+    flexGrow: 1,
+  },
+  featureCard: {
+    backgroundColor: colors.offWhite,
+    borderRadius: radius.md,
+    padding: spacing.md,
+    marginBottom: spacing.sm,
+    borderWidth: 1,
+    borderColor: colors.border,
+  },
+  featureTitle: {
+    fontSize: typography.fontSize.md,
+    fontWeight: typography.fontWeight.semiBold,
+    color: colors.textPrimary,
+    marginBottom: spacing.xs,
+  },
+  featureDesc: {
+    fontSize: typography.fontSize.sm,
+    color: colors.textSecondary,
   },
   footer: {
     paddingTop: spacing.lg,

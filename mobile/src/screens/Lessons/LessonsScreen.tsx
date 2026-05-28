@@ -174,12 +174,6 @@ export default function LessonsScreen() {
             ))}
           </ScrollView>
         </View>
-
-        {loading ? (
-          <Loader />
-        ) : lessons.length === 0 ? (
-          <EmptyState message="لا يوجد دروس" />
-        ) : (
           <FlatList
             refreshControl={
               <RefreshControl
@@ -205,12 +199,9 @@ export default function LessonsScreen() {
             )}
             showsVerticalScrollIndicator={false}
             ListEmptyComponent={
-              <View style={styles.emptyContainer}>
                 <Text style={styles.emptyText}>لا يوجد دروس</Text>
-              </View>
             }
           />
-        )}
         <AddLessonModal
           visible={modalVisible}
           onClose={() => setModalVisible(false)}
@@ -295,18 +286,11 @@ const styles = StyleSheet.create({
   dayFilterTextActive: {
     color: colors.white,
   },
-  emptyContainer: {
-    flex: 1,
-
-    justifyContent: "center",
-
-    alignItems: "center",
-
-    paddingTop: 80,
-  },
 
   emptyText: {
-    fontSize: 16,
+    textAlign: "center",
+
+    marginTop: 40,
 
     color: colors.textSecondary,
   },

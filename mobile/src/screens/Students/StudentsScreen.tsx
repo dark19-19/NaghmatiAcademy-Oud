@@ -92,12 +92,6 @@ export default function StudentsScreen() {
           onChangeText={setSearch}
           placeholder="ابحث عن طالب..."
         />
-
-        {loading ? (
-          <Loader />
-        ) : students.length === 0 ? (
-          <EmptyState message="لا يوجد طلاب" />
-        ) : (
           <FlatList
             data={students}
             keyExtractor={(item) => item.id.toString()}
@@ -122,8 +116,8 @@ export default function StudentsScreen() {
               />
             )}
             showsVerticalScrollIndicator={false}
+            ListEmptyComponent={<Text style={styles.empty}>لا يوجد طلاب</Text>}
           />
-        )}
       </SafeAreaView>
       <AddStudentModal
         visible={modalVisible}
@@ -173,5 +167,12 @@ const styles = StyleSheet.create({
   row: {
     justifyContent: "space-between",
     gap: spacing.md,
+  },
+    empty: {
+    textAlign: "center",
+
+    marginTop: 40,
+
+    color: colors.textSecondary,
   },
 });

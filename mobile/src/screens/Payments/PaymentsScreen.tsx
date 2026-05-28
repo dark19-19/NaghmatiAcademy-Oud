@@ -18,7 +18,6 @@ import AddPaymentModal from "../../modals/AddPaymentModal/AddPaymentModal";
 
 import PaymentDetailsModal from "../../modals/PaymentDetailsModal/PaymentDetailsModal";
 
-
 import { colors } from "../../theme/colors";
 
 import { spacing } from "../../theme/spacing";
@@ -133,7 +132,7 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     padding: spacing.md,
-    paddingBottom: 70
+    paddingBottom: 70,
   },
   heading: {
     display: "flex",

@@ -178,7 +178,6 @@ export default function HomeScreen() {
   return (
     <ScreenContainer>
       <SafeAreaView style={styles.container} edges={["top"]}>
-        <View style={styles.container}>
           <AppHeader />
 
           <FlatList
@@ -276,7 +275,6 @@ export default function HomeScreen() {
               !loading ? <Text>لا توجد دروس اليوم</Text> : null
             }
           />
-        </View>
         <LessonDetailsModal
           visible={detailsVisible}
           lesson={selectedLesson}
@@ -301,8 +299,8 @@ export default function HomeScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-
-    backgroundColor: colors.offWhite,
+    padding: spacing.md,
+    paddingBottom: 70,
   },
 
   listContent: {

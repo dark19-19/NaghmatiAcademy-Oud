@@ -219,33 +219,6 @@ export async function exportDatabaseToPublicFolder(name?: string) {
   }
 }
 
-export async function listBackups() {
-  const ok = await ensureDirs();
-  if (!ok) return [];
-
-  try {
-    const items: string[] = await FileSystem.readDirectoryAsync(BACKUP_DIR);
-    return items.map((n: string) => `${BACKUP_DIR}${n}`);
-  } catch (err) {
-    return [];
-  }
-}
-
-function normalizeUri(
-  input: any
-): string {
-  if (typeof input === "string") return input;
-
-  if (input?.assets?.[0]?.uri) return input.assets[0].uri;
-
-  if (input?.uri) return input.uri;
-
-  if (input?.fileCopyUri) return input.fileCopyUri;
-
-  throw new Error(
-    "Invalid backup file format"
-  );
-}
 
 export async function importDatabase(
   backupUri: string
@@ -338,7 +311,6 @@ export default {
   ensureDirs,
   exportDatabaseToPublicFolder,
   importDatabase,
-  listBackups,
   deleteBackup,
   getBackupDirectoryUri,
   exportDatabase,
