@@ -1,7 +1,12 @@
 import { dbRun } from "./helpers";
+import { db } from "./database";
 
 export async function initializeDatabase() {
-    await dbRun(`
+await db.execAsync(`
+  PRAGMA foreign_keys = ON;
+`);
+
+  await dbRun(`
         CREATE TABLE IF NOT EXISTS students (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
 
@@ -27,9 +32,9 @@ export async function initializeDatabase() {
   created_at TEXT DEFAULT CURRENT_TIMESTAMP,
   updated_at TEXT DEFAULT CURRENT_TIMESTAMP
 );
-        `)
+        `);
 
-        await dbRun(`
+  await dbRun(`
                 CREATE TABLE IF NOT EXISTS lessons (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
 
@@ -42,17 +47,17 @@ export async function initializeDatabase() {
       duration INTEGER NOT NULL,
 
       notes TEXT,
-      is_active BOOLEAN NOT NULL DEFAULT ture,
+                        is_active INTEGER NOT NULL DEFAULT 1,
 
       created_at TEXT DEFAULT CURRENT_TIMESTAMP,
       updated_at TEXT DEFAULT CURRENT_TIMESTAMP,
 
       FOREIGN KEY(student_id)
-        REFERENCES students(id)
+        REFERENCES students(id) ON DELETE CASCADE
     )
-            `)
+            `);
 
-    await dbRun(`
+  await dbRun(`
             CREATE TABLE IF NOT EXISTS payments (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
 
@@ -66,11 +71,11 @@ export async function initializeDatabase() {
 
   created_at TEXT DEFAULT CURRENT_TIMESTAMP,
 
-  FOREIGN KEY(student_id) REFERENCES students(id)
+  FOREIGN KEY(student_id) REFERENCES students(id) ON DELETE CASCADE
 );
-        `)
+        `);
 
-    await dbRun(`
+  await dbRun(`
                 CREATE TABLE IF NOT EXISTS lesson_attendance (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
 
@@ -83,8 +88,15 @@ export async function initializeDatabase() {
       created_at TEXT DEFAULT CURRENT_TIMESTAMP,
 
       FOREIGN KEY(lesson_id)
-        REFERENCES lessons(id)
+        REFERENCES lessons(id) ON DELETE CASCADE
     )
 
-        `)
+        `);
+
+        await dbRun(`
+  CREATE TABLE IF NOT EXISTS app_meta (
+    key TEXT PRIMARY KEY,
+    value TEXT
+  )
+`);
 }

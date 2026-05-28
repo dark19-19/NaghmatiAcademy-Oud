@@ -4,15 +4,17 @@
 // @ts-ignore
 import * as FileSystem from "expo-file-system/legacy";
 // @ts-ignore
-import * as FileSystemStandard from "expo-file-system";
 import { DB_NAME } from "./database";
+import { closeDatabase, reopenDatabase } from "./database";
+import AsyncStorage from "@react-native-async-storage/async-storage";
 
+const BACKUP_FOLDER_KEY = "backup-folder-uri";
 const BASE_DIR = FileSystem?.documentDirectory ?? "";
 const SQLITE_DIR_LOCAL = BASE_DIR ? `${BASE_DIR}SQLite/` : "";
 const DB_PATH_LOCAL = SQLITE_DIR_LOCAL
   ? `${SQLITE_DIR_LOCAL}${DB_NAME}`
   : DB_NAME;
-const BACKUP_DIR = BASE_DIR ? `${BASE_DIR}Academy Oud/` : "";
+const BACKUP_DIR = BASE_DIR ? `${BASE_DIR}Oud-Backup/` : "";
 
 export async function ensureDirs() {
   if (!BASE_DIR) {
@@ -40,38 +42,119 @@ export async function ensureDirs() {
   return true;
 }
 
-export async function exportDatabase(name?: string) {
-  const ok = await ensureDirs();
-  if (!ok) {
+export async function exportDatabase() {
+  try {
+    const directoryUri =
+      await getBackupDirectoryUri();
+
+    const timestamp = new Date()
+      .toISOString()
+      .replace(/[:.]/g, "-");
+
+    const filename =
+      `academy-backup-${timestamp}.db`;
+
+    const fileUri =
+      await FileSystem
+        .StorageAccessFramework
+        .createFileAsync(
+          directoryUri,
+          filename,
+          "application/octet-stream"
+        );
+
+    const base64 = await FileSystem.readAsStringAsync(
+  DB_PATH_LOCAL,
+  {
+    encoding: FileSystem.EncodingType.Base64,
+  }
+);
+
+await FileSystem.StorageAccessFramework.writeAsStringAsync(
+  fileUri,
+  base64,
+  {
+    encoding: FileSystem.EncodingType.Base64,
+  }
+);
+
+    return {
+      success: true,
+      uri: fileUri,
+    };
+  } catch (err: any) {
+    console.log(err);
+
     return {
       success: false,
-      error:
-        "FileSystem.documentDirectory is not available in this environment",
+      error: err.message || err,
     };
-  }
-  const timestamp = new Date().toISOString().replace(/[:.]/g, "-");
-  const filename = name || `academy-backup-${timestamp}.db`;
-  const dest = `${BACKUP_DIR}${filename}`;
-
-  try {
-    const srcInfo = await FileSystem.getInfoAsync(DB_PATH_LOCAL);
-    if (!srcInfo.exists) {
-      throw new Error("Database file not found: " + DB_PATH_LOCAL);
-    }
-
-    await FileSystem.copyAsync({
-      from: DB_PATH_LOCAL,
-      to: dest,
-    });
-
-    return { success: true, uri: dest };
-  } catch (err: any) {
-    console.log("exportDatabase error", err);
-    return { success: false, error: err.message || err };
   }
 }
 
-export async function exportDatabaseToExternalDirectory(name?: string) {
+export async function exportDatabaseManual() {
+  try {
+    const permission =
+      await FileSystem
+        .StorageAccessFramework
+        .requestDirectoryPermissionsAsync();
+
+    if (!permission.granted) {
+      throw new Error("Permission denied");
+    }
+
+    const timestamp =
+      new Date()
+        .toISOString()
+        .replace(/[:.]/g, "-");
+
+    const filename =
+      `academy-backup-${timestamp}.db`;
+
+    const fileUri =
+      await FileSystem
+        .StorageAccessFramework
+        .createFileAsync(
+          permission.directoryUri,
+          filename,
+          "application/octet-stream"
+        );
+
+    // 🔥 READ DB AS BASE64
+    const base64 =
+      await FileSystem.readAsStringAsync(
+        DB_PATH_LOCAL,
+        {
+          encoding:
+            FileSystem.EncodingType.Base64,
+        }
+      );
+
+    // 🔥 WRITE TO NEW FILE
+    await FileSystem.writeAsStringAsync(
+      fileUri,
+      base64,
+      {
+        encoding:
+          FileSystem.EncodingType.Base64,
+      }
+    );
+
+    return {
+      success: true,
+      uri: fileUri,
+    };
+  } catch (err: any) {
+    console.log(err);
+
+    return {
+      success: false,
+      error: err.message || err,
+    };
+  }
+}
+
+export async function exportDatabaseToPublicFolder(name?: string) {
   const ok = await ensureDirs();
   if (!ok) {
     return {
@@ -82,7 +165,7 @@ export async function exportDatabaseToExternalDirectory(name?: string) {
   }
 
   // @ts-ignore
-  const saf = FileSystemStandard.StorageAccessFramework;
+  const saf = FileSystem.StorageAccessFramework;
   if (!saf || !saf.requestDirectoryPermissionsAsync) {
     return {
       success: false,
@@ -101,7 +184,7 @@ export async function exportDatabaseToExternalDirectory(name?: string) {
 
     const timestamp = new Date().toISOString().replace(/[:.]/g, "-");
     const filename = name || `academy-backup-${timestamp}.db`;
-    const defaultFolderName = "Academy Oud";
+    const defaultFolderName = "Oud-Backup";
 
     let targetDirectoryUri = permission.directoryUri;
     try {
@@ -149,34 +232,64 @@ export async function listBackups() {
   }
 }
 
-export async function importDatabase(backupUri: string) {
-  const ok = await ensureDirs();
-  if (!ok) {
+function normalizeUri(
+  input: any
+): string {
+  if (typeof input === "string") return input;
+
+  if (input?.assets?.[0]?.uri) return input.assets[0].uri;
+
+  if (input?.uri) return input.uri;
+
+  if (input?.fileCopyUri) return input.fileCopyUri;
+
+  throw new Error(
+    "Invalid backup file format"
+  );
+}
+
+export async function importDatabase(
+  backupUri: string
+) {
+  try {
+    await closeDatabase();
+
+    await FileSystem.deleteAsync(
+      DB_PATH_LOCAL,
+      { idempotent: true }
+    );
+
+    const base64 =
+      await FileSystem.readAsStringAsync(
+        backupUri,
+        {
+          encoding:
+            FileSystem.EncodingType.Base64,
+        }
+      );
+
+    await FileSystem.writeAsStringAsync(
+      DB_PATH_LOCAL,
+      base64,
+      {
+        encoding:
+          FileSystem.EncodingType.Base64,
+      }
+    );
+
+    await reopenDatabase();
+
+    return { success: true };
+  } catch (err: any) {
+    console.log(
+      "importDatabase error",
+      err
+    );
+
     return {
       success: false,
-      error:
-        "FileSystem.documentDirectory is not available in this environment",
+      error: err.message || err,
     };
-  }
-
-  try {
-    const backupInfo = await FileSystem.getInfoAsync(backupUri);
-    if (!backupInfo.exists) {
-      throw new Error("Backup not found: " + backupUri);
-    }
-
-    // Overwrite existing DB file
-    const destInfo = await FileSystem.getInfoAsync(DB_PATH_LOCAL);
-    if (destInfo.exists) {
-      await FileSystem.deleteAsync(DB_PATH_LOCAL, { idempotent: true });
-    }
-
-    await FileSystem.copyAsync({ from: backupUri, to: DB_PATH_LOCAL });
-
-    return { success: true, uri: DB_PATH_LOCAL };
-  } catch (err: any) {
-    console.log("importDatabase error", err);
-    return { success: false, error: err.message || err };
   }
 }
 
@@ -189,11 +302,47 @@ export async function deleteBackup(backupUri: string) {
   }
 }
 
+async function getBackupDirectoryUri() {
+  const savedUri = await AsyncStorage.getItem(BACKUP_FOLDER_KEY);
+
+  if (savedUri) {
+    return savedUri;
+  }
+
+  const permission =
+    await FileSystem.StorageAccessFramework
+      .requestDirectoryPermissionsAsync();
+
+  if (!permission.granted) {
+    throw new Error("Permission denied");
+  }
+
+  let targetUri = permission.directoryUri;
+
+  try {
+    targetUri =
+      await FileSystem.StorageAccessFramework
+        .createDirectoryAsync(
+          permission.directoryUri,
+          "Oud-Backup"
+        );
+  } catch {}
+
+  await AsyncStorage.setItem(
+    BACKUP_FOLDER_KEY,
+    targetUri
+  );
+
+  return targetUri;
+}
+
 export default {
   ensureDirs,
-  exportDatabase,
-  exportDatabaseToExternalDirectory,
+  exportDatabaseToPublicFolder,
   importDatabase,
   listBackups,
   deleteBackup,
+  getBackupDirectoryUri,
+  exportDatabase,
+  exportDatabaseManual
 };

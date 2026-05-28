@@ -76,13 +76,13 @@ export default function AddStudentModal({
     }
 
     const defaultDays = [
-      "Sunday",
-      "Monday",
-      "Tuesday",
-      "Wednesday",
-      "Thursday",
-      "Friday",
-      "Saturday",
+      "sunday",
+      "monday",
+      "tuesday",
+      "wednesday",
+      "thursday",
+      "friday",
+      "saturday",
     ];
 
     const schedules = Array.from({ length: count }, (_, index) => ({
@@ -203,13 +203,13 @@ export default function AddStudentModal({
   }
 
   const days = [
-    "Sunday",
-    "Monday",
-    "Tuesday",
-    "Wednesday",
-    "Thursday",
-    "Friday",
-    "Saturday",
+      "sunday",
+      "monday",
+      "tuesday",
+      "wednesday",
+      "thursday",
+      "friday",
+      "saturday",
   ];
 
   const duplicateScheduleKeys = lessonSchedules.map(

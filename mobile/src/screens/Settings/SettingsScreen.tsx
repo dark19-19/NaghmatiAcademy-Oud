@@ -12,6 +12,8 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import AppHeader from "../../components/AppHeader/AppHeader";
 import { radius } from "../../theme";
 
+import { reloadDatabase } from "../../database/database";
+
 export default function SettingsScreen() {
   const [backups, setBackups] = useState<string[]>([]);
   const [loading, setLoading] = useState(false);
@@ -33,81 +35,113 @@ export default function SettingsScreen() {
   }, []);
 
   async function handleExport() {
-    setLoading(true);
-    try {
-      const res = await backup.exportDatabase();
-      if (res.success) {
-        Alert.alert(
-          "نجاح",
-          "تم حفظ النسخة الاحتياطية في المجلد الافتراضي Academy Oud:\n" +
-            (res.uri || ""),
-        );
-        await refresh();
-        return;
-      }
+    Alert.alert("تصدير النسخة الاحتياطية", "اختر طريقة الحفظ", [
+      {
+        text: "إلغاء",
+        style: "cancel",
+      },
 
-      if (
-        res.error?.includes("Storage access framework is not supported") ||
-        res.error?.includes("Permission denied") ||
-        res.error?.includes("documentDirectory is not available")
-      ) {
-        const fallback = await backup.exportDatabaseToExternalDirectory();
-        if (fallback.success) {
-          Alert.alert(
-            "نجاح",
-            "تم حفظ النسخة الاحتياطية في المجلد الذي اخترته:\n" +
-              (fallback.uri || ""),
-          );
-          await refresh();
-          return;
-        }
-      }
+      {
+        text: "اختيار مكان الحفظ",
+        onPress: async () => {
+          const res = await backup.exportDatabaseManual();
 
-      Alert.alert("خطأ", res.error || "فشل التصدير");
-    } catch (err: any) {
-      console.log(err);
-      Alert.alert("خطأ", err?.message || "فشل التصدير");
-    } finally {
-      setLoading(false);
-    }
+          if (res.success) {
+            await reloadDatabase();
+
+            Alert.alert("نجاح", "تم حفظ النسخة بنجاح.");
+          } else {
+            Alert.alert("خطأ", res.error || "فشل التصدير");
+          }
+        },
+      },
+    ]);
   }
 
-  async function handleImport(uri?: string) {
-    try {
-      if (!uri) {
-        const pick = await DocumentPicker.getDocumentAsync({ type: "*/*" });
-        const pickAny: any = pick;
-        if (!pickAny || !pickAny.uri) return;
-        uri = pickAny.uri;
-      }
+async function handleImport(backupUri?: string) {
+  try {
+    let selectedUri = backupUri;
 
-      Alert.alert("استعادة النسخة", "هل ترغب باستعادة النسخة؟", [
-        { text: "إلغاء", style: "cancel" },
+    // 1. Open picker if no file passed
+    if (!selectedUri) {
+      const result =
+        await DocumentPicker.getDocumentAsync({
+          type: [
+            "application/octet-stream",
+            "application/x-sqlite3",
+          ],
+          copyToCacheDirectory: true,
+          multiple: false,
+        });
+
+      console.log("PICKER RESULT:", result);
+
+      if (result.canceled) return;
+
+      selectedUri =
+        result.assets?.[0]?.uri;
+
+      if (!selectedUri) {
+        Alert.alert(
+          "خطأ",
+          "لم يتم اختيار ملف صحيح"
+        );
+        return;
+      }
+    }
+
+    // 2. Confirm restore AFTER file is selected
+    Alert.alert(
+      "استعادة النسخة",
+      "هل ترغب باستعادة النسخة؟",
+      [
+        {
+          text: "إلغاء",
+          style: "cancel",
+        },
         {
           text: "استعادة",
           onPress: async () => {
             setLoading(true);
+
             try {
-              const res = await backup.importDatabase(uri!);
+              const res =
+                await backup.importDatabase(
+                  selectedUri
+                );
+
               if (res.success) {
-                Alert.alert("نجاح", "تم استعادة النسخة");
+                Alert.alert(
+                  "نجاح",
+                  "تم استعادة النسخة"
+                );
+
+                await refresh();
               } else {
-                Alert.alert("خطأ", res.error || "فشل الاستعادة");
+                Alert.alert(
+                  "خطأ",
+                  res.error || "فشل الاستعادة"
+                );
               }
             } catch (err: any) {
               console.log(err);
-              Alert.alert("خطأ", err?.message || "فشل الاستعادة");
+
+              Alert.alert(
+                "خطأ",
+                err?.message ||
+                  "فشل الاستعادة"
+              );
             } finally {
               setLoading(false);
             }
           },
         },
-      ]);
-    } catch (err) {
-      console.log("import pick error", err);
-    }
+      ]
+    );
+  } catch (err) {
+    console.log("import pick error", err);
   }
-
+}
   async function handleDelete(uri: string) {
     Alert.alert("حذف النسخة", "هل ترغب بحذف النسخة؟", [
       { text: "إلغاء", style: "cancel" },
@@ -150,6 +184,10 @@ export default function SettingsScreen() {
               />
             </View>
 
+            <View style={{ marginBottom: spacing.lg }}>
+              <AppButton title="استيراد نسخة احتياطية" onPress={handleImport} />
+            </View>
+
             <Text style={styles.subtitle}>النسخ الاحتياطية</Text>
 
             <FlatList
@@ -159,7 +197,9 @@ export default function SettingsScreen() {
               persistentScrollbar={true}
               renderItem={({ item }) => (
                 <View style={styles.backupItem}>
-                  <Text style={styles.backupText}>{item.split("/").pop()}</Text>
+                  <Text style={styles.backupText}>
+                    {decodeURIComponent(item.split("/").pop() || "")}
+                  </Text>
                   <View style={{ flexDirection: "row", gap: 8 }}>
                     <AppButton
                       title="استعادة"

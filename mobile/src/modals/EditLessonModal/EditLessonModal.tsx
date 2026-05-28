@@ -46,13 +46,13 @@ export default function EditLessonModal({
 }: Props) {
   if (!lesson) return null;
   const days = [
-    "Sunday",
-    "Monday",
-    "Tuesday",
-    "Wednesday",
-    "Thursday",
-    "Friday",
-    "Saturday",
+      "sunday",
+      "monday",
+      "tuesday",
+      "wednesday",
+      "thursday",
+      "friday",
+      "saturday",
   ];
 
   const [lessonDay, setLessonDay] = useState("");

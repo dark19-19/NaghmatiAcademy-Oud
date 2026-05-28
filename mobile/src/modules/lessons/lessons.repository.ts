@@ -176,9 +176,13 @@ AS attended_this_week
 
       FROM lessons
 
-      WHERE lesson_day = ?
-      AND is_active = true
-      AND lesson_time = ?
+      WHERE LOWER(lesson_day) = LOWER(?)
+      AND TRIM(lesson_time) = TRIM(?)
+      AND (
+        is_active = 1
+        OR is_active = 'true'
+        OR is_active IS NULL
+      )
       ${excludeLessonId ? "AND id != ?" : ""}
 
       LIMIT 1

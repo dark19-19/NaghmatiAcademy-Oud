@@ -36,13 +36,13 @@ interface Props {
 
 export default function AddLessonModal({ visible, onClose, onCreated }: Props) {
   const days = [
-    "Sunday",
-    "Monday",
-    "Tuesday",
-    "Wednesday",
-    "Thursday",
-    "Friday",
-    "Saturday",
+    "sunday",
+    "monday",
+    "tuesday",
+    "wednesday",
+    "thursday",
+    "friday",
+    "saturday",
   ];
 
   const [lessonDay, setLessonDay] = useState("Sunday");

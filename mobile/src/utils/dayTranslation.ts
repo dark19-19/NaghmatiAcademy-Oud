@@ -1,18 +1,18 @@
 export const arabicDays:
   Record<string, string> = {
-    Sunday: 'الأحد',
+    sunday: 'الأحد',
 
-    Monday: 'الاثنين',
+    monday: 'الاثنين',
 
-    Tuesday: 'الثلاثاء',
+    tuesday: 'الثلاثاء',
 
-    Wednesday: 'الأربعاء',
+    wednesday: 'الأربعاء',
 
-    Thursday: 'الخميس',
+    thursday: 'الخميس',
 
-    Friday: 'الجمعة',
+    friday: 'الجمعة',
 
-    Saturday: 'السبت',
+    saturday: 'السبت',
 
     All: 'الكل',
   };

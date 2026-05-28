@@ -1,38 +1,32 @@
-import { db }
-from './database';
+import { db } from "./database";
 
-export async function
-dbRun(
+export async function dbRun(
   query: string,
   params: any[] = []
 ) {
-  return db.runAsync(
-    query,
-    params
-  );
+  return await db.runAsync(query, params);
 }
 
-export async function
-dbGet<T>(
+export async function dbGet<T>(
   query: string,
   params: any[] = []
 ): Promise<T | null> {
-  const result =
-    await db.getFirstAsync<T>(
-      query,
-      params
-    );
+  const result = await db.getFirstAsync<T>(
+    query,
+    params
+  );
 
   return result || null;
 }
 
-export async function
-dbAll<T>(
+export async function dbAll<T>(
   query: string,
   params: any[] = []
 ): Promise<T[]> {
-  return db.getAllAsync<T>(
+  const result = await db.getAllAsync<T>(
     query,
     params
   );
+
+  return result || [];
 }

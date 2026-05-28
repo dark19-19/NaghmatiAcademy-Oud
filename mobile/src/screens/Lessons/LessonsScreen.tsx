@@ -32,26 +32,26 @@ import { translateDay } from "../../utils/dayTranslation";
 import AppButton from "../../components/AppButton/AppButton";
 const days = [
   "All",
-  "Sunday",
-  "Monday",
-  "Tuesday",
-  "Wednesday",
-  "Thursday",
-  "Friday",
-  "Saturday",
+      "sunday",
+      "monday",
+      "tuesday",
+      "wednesday",
+      "thursday",
+      "friday",
+      "saturday",
 ];
 
 function getTodayDay() {
   const current = new Date().getDay();
 
   const weekDays = [
-    "Sunday",
-    "Monday",
-    "Tuesday",
-    "Wednesday",
-    "Thursday",
-    "Friday",
-    "Saturday",
+      "sunday",
+      "monday",
+      "tuesday",
+      "wednesday",
+      "thursday",
+      "friday",
+      "saturday",
   ];
 
   return weekDays[current];
