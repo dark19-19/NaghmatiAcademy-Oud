@@ -81,9 +81,6 @@ export default function LessonsScreen() {
   const [lessons, setLessons] = useState<any[]>([]);
 
   const [loading, setLoading] = useState(true);
-
-  const [modalVisible, setModalVisible] = useState(false);
-
   const [selectedLesson, setSelectedLesson] = useState<any>(null);
 
   const [refreshing, setRefreshing] = useState(false);
@@ -141,8 +138,7 @@ export default function LessonsScreen() {
       <SafeAreaView style={styles.container} edges={["top"]}>
         <AppHeader />
         <View style={styles.heading}>
-          <Text style={styles.title}>الطلاب</Text>
-          <AppButton title="إضافة" onPress={() => setModalVisible(true)} />
+          <Text style={styles.title}>الدروس</Text>
         </View>
 
         <View>
@@ -202,11 +198,6 @@ export default function LessonsScreen() {
                 <Text style={styles.emptyText}>لا يوجد دروس</Text>
             }
           />
-        <AddLessonModal
-          visible={modalVisible}
-          onClose={() => setModalVisible(false)}
-          onCreated={loadLessons}
-        />
         <LessonDetailsModal
           visible={detailsVisible}
           lesson={selectedLesson}
