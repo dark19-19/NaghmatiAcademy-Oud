@@ -32,3 +32,10 @@ export function reopenDatabase() {
   db = SQLite.openDatabaseSync(DB_NAME);
   return db;
 }
+
+export async function resetDatabaseData() {
+  const tables = ["lesson_attendance", "payments", "lessons", "students", "app_meta"];
+  for (const table of tables) {
+    await db.runAsync(`DROP TABLE IF EXISTS ${table}`);
+  }
+}

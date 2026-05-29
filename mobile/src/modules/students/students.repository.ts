@@ -10,7 +10,7 @@ import {
 } from './students.types';
 
 export class StudentsRepository {
-  async create(data: CreateStudentDto): Promise<void> {
+  async create(data: CreateStudentDto): Promise<number> {
       await dbRun(
     `
     INSERT INTO students (
@@ -85,6 +85,8 @@ export class StudentsRepository {
       ]
     );
   }
+
+  return student.id;
   }
 
   async findAll(
@@ -282,6 +284,17 @@ export class StudentsRepository {
     [studentId]
   );
 }
+async createAttendance(lessonId: number, weekStartDate: string, completedAt: string): Promise<void> {
+  await dbRun(
+    `INSERT INTO lesson_attendance (lesson_id, week_start_date, completed_at) VALUES (?, ?, ?)`,
+    [lessonId, weekStartDate, completedAt]
+  );
+}
+
+async updateRemainingLessons(studentId: number, remaining: number): Promise<void> {
+  await dbRun(`UPDATE students SET remaining_lessons = ? WHERE id = ?`, [remaining, studentId]);
+}
+
 async getAll(search: string) {
   const sql= `SELECT * FROM students
           WHERE

@@ -129,7 +129,7 @@ export default function AddLessonModal({ visible, onClose, onCreated }: Props) {
     setLessonDay("Sunday");
     setLessonTime("1:00 PM");
     setSearch("");
-    setDuration("");
+    setDuration("45");
     setNotes("");
     setIsAvailable(true);
     setCheckingAvailability(false);
@@ -300,7 +300,7 @@ export default function AddLessonModal({ visible, onClose, onCreated }: Props) {
                 label="مدة الدرس بالدقائق"
                 value={duration}
                 onChangeText={setDuration}
-                placeholder="60"
+                placeholder="45"
                 keyboardType="numeric"
               />
 

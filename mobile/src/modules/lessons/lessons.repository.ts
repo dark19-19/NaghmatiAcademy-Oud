@@ -28,11 +28,13 @@ export const LessonsRepository = {
     const student = await dbGet<any>("SELECT * FROM students WHERE id = ?", [
       data.student_id,
     ]);
-    const newLessonsNumber = (student?.total_lessons || 0) + 1;
-    const newWeelyLessons = (student?.lessons_per_week || 0) + 1;
+    const newTotalLessons = (student?.total_lessons || 0) + 1;
+    const newWeeklyLessons = (student?.lessons_per_week || 0) + 1;
+    const newRemainingLessons = (student?.remaining_lessons || 0) + 1;
 
-    await dbRun("UPDATE students SET total_lessons = ?", [newLessonsNumber]);
-    await dbRun("UPDATE students SET lessons_per_week = ?", [newWeelyLessons]);
+    await dbRun("UPDATE students SET total_lessons = ? WHERE id = ?", [newTotalLessons, data.student_id]);
+    await dbRun("UPDATE students SET lessons_per_week = ? WHERE id = ?", [newWeeklyLessons, data.student_id]);
+    await dbRun("UPDATE students SET remaining_lessons = ? WHERE id = ?", [newRemainingLessons, data.student_id]);
   },
 
   async findAll() {

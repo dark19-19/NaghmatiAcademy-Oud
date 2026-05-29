@@ -12,11 +12,13 @@ import {
 
 import { useState } from "react";
 
+import DateTimePicker from "@react-native-community/datetimepicker";
+
 import AppInput from "../../components/AppInput/AppInput";
 
 import AppButton from "../../components/AppButton/AppButton";
 
-import { createStudent } from "../../api/students";
+import { createStudent, markPastLessonsAttended } from "../../api/students";
 
 import { colors } from "../../theme/colors";
 import { spacing } from "../../theme/spacing";
@@ -37,6 +39,10 @@ export default function AddStudentModal({
   onClose,
   onSuccess,
 }: Props) {
+  const [studentType, setStudentType] = useState<"new" | "past">("new");
+  const [startDate, setStartDate] = useState(new Date());
+  const [showDatePicker, setShowDatePicker] = useState(false);
+
   const [loading, setLoading] = useState(false);
 
   const [firstName, setFirstName] = useState("");
@@ -88,7 +94,7 @@ export default function AddStudentModal({
     const schedules = Array.from({ length: count }, (_, index) => ({
       lesson_day: defaultDays[index % defaultDays.length],
       lesson_time: "1:00 PM",
-      duration: "30",
+      duration: "45",
     }));
 
     setLessonSchedules(schedules);
@@ -141,7 +147,7 @@ export default function AddStudentModal({
 
       setLoading(true);
 
-      await createStudent({
+      const studentId = await createStudent({
         first_name: firstName.trim(),
         last_name: lastName.trim(),
 
@@ -168,6 +174,11 @@ export default function AddStudentModal({
         })),
       });
 
+      if (studentType === "past" && startDate) {
+        const dateStr = startDate.toISOString().split("T")[0];
+        await markPastLessonsAttended(studentId, dateStr, Number(totalLessons));
+      }
+
       Alert.alert("نجاح", "تم إضافة الطالب بنجاح");
 
       onSuccess();
@@ -189,6 +200,9 @@ export default function AddStudentModal({
 
   function resetForm() {
     setLoading(false);
+    setStudentType("new");
+    setStartDate(new Date());
+    setShowDatePicker(false);
     setFirstName("");
     setLastName("");
     setContactInfo("");
@@ -242,6 +256,46 @@ export default function AddStudentModal({
               keyboardDismissMode="on-drag"
             >
               <Text style={styles.title}>إضافة طالب</Text>
+
+              <View style={styles.tabContainer}>
+                <TouchableOpacity
+                  style={[styles.tab, studentType === "new" && styles.tabActive]}
+                  onPress={() => setStudentType("new")}
+                >
+                  <Text style={[styles.tabText, studentType === "new" && styles.tabTextActive]}>طالب جديد</Text>
+                </TouchableOpacity>
+                <TouchableOpacity
+                  style={[styles.tab, studentType === "past" && styles.tabActive]}
+                  onPress={() => setStudentType("past")}
+                >
+                  <Text style={[styles.tabText, studentType === "past" && styles.tabTextActive]}>طالب سابق</Text>
+                </TouchableOpacity>
+              </View>
+
+              {studentType === "past" && (
+                <>
+                  <Text style={styles.label}>تاريخ البدء</Text>
+                  <TouchableOpacity
+                    style={styles.dateButton}
+                    onPress={() => setShowDatePicker(true)}
+                  >
+                    <Text style={styles.dateText}>
+                      {startDate.toLocaleDateString("ar")}
+                    </Text>
+                  </TouchableOpacity>
+                  {showDatePicker && (
+                    <DateTimePicker
+                      value={startDate}
+                      mode="date"
+                      display="default"
+                      onChange={(event, date) => {
+                        setShowDatePicker(false);
+                        if (date) setStartDate(date);
+                      }}
+                    />
+                  )}
+                </>
+              )}
 
               <AppInput
                 label="الاسم الأول *"
@@ -530,5 +584,41 @@ const styles = StyleSheet.create({
     color: colors.textPrimary,
 
     fontSize: typography.fontSize.md,
+  },
+  tabContainer: {
+    flexDirection: "row",
+    marginBottom: spacing.lg,
+    borderRadius: radius.md,
+    borderWidth: 1,
+    borderColor: colors.border,
+    overflow: "hidden",
+  },
+  tab: {
+    flex: 1,
+    paddingVertical: spacing.sm,
+    alignItems: "center",
+    backgroundColor: colors.white,
+  },
+  tabActive: {
+    backgroundColor: colors.primary,
+  },
+  tabText: {
+    color: colors.textPrimary,
+    fontWeight: typography.fontWeight.medium,
+  },
+  tabTextActive: {
+    color: colors.white,
+    fontWeight: typography.fontWeight.semiBold,
+  },
+  dateButton: {
+    backgroundColor: colors.offWhite,
+    borderRadius: radius.md,
+    borderWidth: 1,
+    borderColor: colors.border,
+    padding: spacing.md,
+    marginBottom: spacing.lg,
+  },
+  dateText: {
+    color: colors.textPrimary,
   },
 });

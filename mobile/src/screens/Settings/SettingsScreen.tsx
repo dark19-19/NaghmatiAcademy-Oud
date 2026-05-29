@@ -12,7 +12,8 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import AppHeader from "../../components/AppHeader/AppHeader";
 import { radius } from "../../theme";
 
-import { reloadDatabase } from "../../database/database";
+import { reloadDatabase, resetDatabaseData } from "../../database/database";
+import { initializeDatabase } from "../../database/init";
 
 export default function SettingsScreen() {
   const [loading, setLoading] = useState(false);
@@ -139,9 +140,36 @@ async function handleImport(backupUri?: string) {
   } catch (err) {
     console.log("import pick error", err);
   }
-}
+  }
 
-  const version = "1.0.0";
+  async function handleReset() {
+    Alert.alert(
+      "إعادة تعيين قاعدة البيانات",
+      "سيتم حذف جميع البيانات (الطلاب، الدروس، المدفوعات) بشكل نهائي. لا يمكن التراجع عن هذا الإجراء.",
+      [
+        { text: "إلغاء", style: "cancel" },
+        {
+          text: "حذف الكل",
+          style: "destructive",
+          onPress: async () => {
+            try {
+              setLoading(true);
+              await resetDatabaseData();
+              await initializeDatabase();
+              await reloadDatabase();
+              Alert.alert("نجاح", "تم إعادة تعيين قاعدة البيانات بنجاح.");
+            } catch (err: any) {
+              Alert.alert("خطأ", err?.message || "فشل إعادة التعيين");
+            } finally {
+              setLoading(false);
+            }
+          },
+        },
+      ],
+    );
+  }
+
+  const version = "1.1.0";
 
   return (
     <ScreenContainer>
@@ -150,7 +178,7 @@ async function handleImport(backupUri?: string) {
         <ScrollView style={styles.content} contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
           <Text style={styles.title}>الإعدادات</Text>
           <View style={styles.card}>
-            <Text style={styles.cardLabel}>النسخ الاحتياطي</Text>
+            <Text style={styles.cardLabel}>النسخ الاحتياطي وقاعدة البيانات</Text>
             <View style={{ marginBottom: spacing.lg }}>
               <AppButton
                 title={loading ? "جاري..." : "تصدير قاعدة البيانات"}
@@ -162,6 +190,12 @@ async function handleImport(backupUri?: string) {
               <AppButton
                 title="استيراد نسخة احتياطية"
                 onPress={() => handleImport()}
+              />
+            </View>
+            <View style={{ marginTop: spacing.lg }}>
+              <AppButton
+                title={loading ? "جاري..." : "إعادة تعيين قاعدة البيانات"}
+                onPress={handleReset}
               />
             </View>
           </View>

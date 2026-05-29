@@ -91,6 +91,14 @@ export async function createStudent(data: CreateStudentDto) {
   return await studentService.createStudent(data);
 }
 
+export async function markPastLessonsAttended(
+  studentId: number,
+  startDate: string,
+  totalLessons: number,
+) {
+  return await studentService.markPastLessonsAttended(studentId, startDate, totalLessons);
+}
+
 export async function updateStudent(
   id: number,
   data: Partial<CreateStudentDto>,
