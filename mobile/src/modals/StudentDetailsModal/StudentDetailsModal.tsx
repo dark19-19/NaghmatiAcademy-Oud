@@ -8,7 +8,7 @@ import {
   Alert,
 } from "react-native";
 
-import { deleteStudent, Student } from "../../api/students";
+import { deleteStudent, Student, renewStudent } from "../../api/students";
 
 import AppButton from "../../components/AppButton/AppButton";
 
@@ -20,13 +20,16 @@ import { typography } from "../../theme/typography";
 import { useState, useEffect } from "react";
 
 import EditStudentModal from "../EditStudentModal/EditStudentModal";
-
-import { getStudentLessons, getStudentAttendance } from "../../api/students";
-
 import { translateDay } from "../../utils/dayTranslation";
-import { getStudentPayments } from "../../api/students";
+import EditLessonModal from "../EditLessonModal/EditLessonModal";
 
-import { formatDateArabic } from "../../utils/formatDateArabic";
+import {
+  getStudentLessons,
+  getStudentPayments,
+  incrementAttendedCount,
+  decrementAttendedCount,
+} from "../../api/students";
+import AddPaymentModal from "../AddPaymentModal/AddPaymentModal";
 
 interface Props {
   visible: boolean;
@@ -46,17 +49,18 @@ export default function StudentDetailsModal({
   if (!student) return null;
 
   const [editVisible, setEditVisible] = useState(false);
+  const [paymentModalVisible, setPaymentModalVisible] = useState(false);
+  const [editLessonVisible, setEditLessonVisible] = useState(false);
+  const [editingLesson, setEditingLesson] = useState<any>(null);
 
   const [lessons, setLessons] = useState<any[]>([]);
-
-  const [attendance, setAttendance] = useState<any[]>([]);
-  const [payments, setPayments] = useState<any[]>([]);
+  const [attendedCount, setAttendedCount] = useState(
+    student.attended_count || 0,
+  );
 
   useEffect(() => {
-    if (!student) {
-      return;
-    }
-
+    if (!student) return;
+    setAttendedCount(student.attended_count || 0);
     loadStudentData();
   }, [student]);
 
@@ -64,25 +68,78 @@ export default function StudentDetailsModal({
     try {
       const studentId = student!.id;
 
-      const [lessonsRes, attendanceRes, paymentsRes] = await Promise.all([
+      const [lessonsRes, paymentsRes] = await Promise.all([
         getStudentLessons(studentId),
-
-        getStudentAttendance(studentId),
-
         getStudentPayments(studentId),
       ]);
 
       setLessons(lessonsRes || []);
-
-      setAttendance(attendanceRes || []);
-
-      setPayments(paymentsRes || []);
     } catch (err) {
       console.log(err);
     }
   }
 
+  async function handleToggleAttendance(checked: boolean) {
+    Alert.alert("تأكيد", `هل أنت متأكد من ${checked ? "تسجيل حضور" : "إلغاء حضور"} هذا الطالب؟`, [
+      {
+        text: "إلغاء",
+        style: "cancel",
+      },
+      {
+        text: "تأكيد",
+        style: "default",
+        onPress: async () => {
+          try {
+      if (checked) {
+        await incrementAttendedCount(student!.id);
+        if (student?.is_temporary) {
+          Alert.alert("تم", "تم تسجيل حضور الطالب المؤقت وحذفه من النظام");
+          onClose();
+          onDeleted();
+          return;
+        }
+        setAttendedCount((prev) => prev + 1);
+      } else {
+        await decrementAttendedCount(student!.id);
+        setAttendedCount((prev) => Math.max(0, prev - 1));
+      }
+    } catch (err) {
+      console.log(err);
+    }
+        },
+      },
+    ]);
+    
+  }
+
   async function handleDelete() {
+    Alert.alert("حذف الطالب", "هل أنت متأكد من حذف الطالب؟", [
+      {
+        text: "إلغاء",
+        style: "cancel",
+      },
+
+      {
+        text: "حذف",
+        style: "destructive",
+
+        onPress: async () => {
+          try {
+            await deleteStudent(student!.id);
+
+            Alert.alert("نجاح", "تم حذف الطالب");
+
+            onDeleted();
+
+            onClose();
+          } catch (error) {
+            Alert.alert("خطأ", "فشل حذف الطالب");
+          }
+        },
+      },
+    ]);
+  }
+  async function handleAttend() {
     Alert.alert("حذف الطالب", "هل أنت متأكد من حذف الطالب؟", [
       {
         text: "إلغاء",
@@ -130,129 +187,133 @@ export default function StudentDetailsModal({
             <View style={styles.detailContainer}>
               <Text style={styles.sectionTitle}>المعلومات الشخصية</Text>
 
-              <View style={styles.section}>
-                <Text style={styles.label}>الاسم</Text>
-                <Text style={styles.value}>
-                  {student.first_name} {student.last_name}
-                </Text>
-              </View>
-
-              {student.contact_info && (
-                <View style={styles.section}>
-                  <Text style={styles.label}>التواصل</Text>
-                  <Text style={styles.value}>{student.contact_info}</Text>
-                </View>
-              )}
-
-              {student.location && (
-                <View style={styles.section}>
-                  <Text style={styles.label}>الموقع</Text>
-                  <Text style={styles.value}>{student.location}</Text>
-                </View>
-              )}
-
-              {student.nationality && (
-                <View style={styles.section}>
-                  <Text style={styles.label}>الجنسية</Text>
-                  <Text style={styles.value}>{student.nationality}</Text>
-                </View>
-              )}
-            </View>
-
-            <View style={styles.detailContainer}>
-              <Text style={styles.sectionTitle}>معلومات الدروس</Text>
-
-              {student.total_lessons && (
-                <View style={styles.section}>
-                  <Text style={styles.label}>إجمالي الدروس</Text>
-                  <Text style={styles.value}>{student.total_lessons}</Text>
-                </View>
-              )}
-              {student.lessons_per_week && (
-                <View style={styles.section}>
-                  <Text style={styles.label}>الدروس أسبوعياً</Text>
-
-                  <Text style={styles.value}>{student.lessons_per_week}</Text>
-                </View>
-              )}
-
-              <View style={styles.section}>
-                <Text style={styles.label}>الدروس المتبقية</Text>
-                <Text style={styles.value}>{student.remaining_lessons}</Text>
-              </View>
-            </View>
-
-            <View style={styles.detailContainer}>
-              <Text style={styles.sectionTitle}>المعلومات المالية</Text>
-              <View style={styles.section}>
-                <Text style={styles.label}>المبلغ الكلي</Text>
-
-                <Text style={styles.value}>{student.total_amount} $</Text>
-              </View>
-              <View style={styles.section}>
-                <Text style={styles.label}>المبلغ المتبقي</Text>
-                <Text style={styles.value}>
-                  {student.remaining_amount !== undefined
-                    ? student.remaining_amount
-                    : "0"}{" "}
-                  $
-                </Text>
-              </View>
-              <View style={styles.section}>
-                <Text style={styles.label}>المبلغ المدفوع</Text>
-                <Text style={styles.value}>
-                  {student.paid_amount !== undefined
-                    ? student.paid_amount
-                    : "0"}{" "}
-                  $
-                </Text>
-              </View>
-            </View>
-            <View style={styles.detailContainer}>
-              <Text style={styles.sectionTitle}>الدروس</Text>
-              {lessons.length === 0 ? (
-                <Text style={styles.value}>لا يوجد دروس مجدولة</Text>
-              ) : (
-                lessons.map((lesson) => (
-                  <View key={lesson.id} style={styles.infoCard}>
-                    <Text>{translateDay(lesson.lesson_day)}</Text>
-
-                    <Text>{lesson.lesson_time}</Text>
+              <View
+                style={{
+                  display: "flex",
+                  flexDirection: "row",
+                  gap: spacing.sm,
+                  justifyContent: "space-between",
+                }}
+              >
+                <View style={[styles.section, { width: "45%" }]}>
+                  <Text style={styles.label}>الاسم :</Text>
+                  <View
+                    style={{
+                      flexDirection: "row",
+                      alignItems: "center",
+                      gap: 6,
+                    }}
+                  >
+                    <Text style={styles.value}>{student.name}</Text>
+                    {student.is_temporary ? (
+                      <Text
+                        style={{
+                          fontSize: 11,
+                          backgroundColor: colors.primary,
+                          color: colors.white,
+                          paddingHorizontal: 6,
+                          paddingVertical: 2,
+                          borderRadius: 4,
+                          overflow: "hidden",
+                          fontWeight: "600",
+                        }}
+                      >
+                        مؤقت
+                      </Text>
+                    ) : null}
                   </View>
-                ))
-              )}
+                </View>
+
+                {student.location && (
+                  <View style={[styles.section, { width: "45%" }]}>
+                    <Text style={styles.label}>الموقع :</Text>
+                    <Text style={styles.value}>{student.location}</Text>
+                  </View>
+                )}
+              </View>
             </View>
 
             <View style={styles.detailContainer}>
               <Text style={styles.sectionTitle}>الحضور</Text>
-              {attendance.length === 0 ? (
-                <Text style={styles.value}>لا يوجد سجل حضور</Text>
-              ) : (
-                attendance.map((item) => (
-                  <View key={item.id} style={styles.infoCard}>
-                    <Text>موعد الدرس: {translateDay(item.lesson_day)}</Text>
-
-                    <Text>
-                      تاريخ الإكمال: {formatDateArabic(item.completed_at)}
+              <View style={styles.checkboxGrid}>
+                {Array.from({ length: student.total_lessons || 0 }, (_, i) => (
+                  <TouchableOpacity
+                    key={i}
+                    style={[
+                      styles.checkbox,
+                      i < attendedCount && styles.checkboxChecked,
+                    ]}
+                    onPress={() =>
+                      handleToggleAttendance(i < attendedCount ? false : true)
+                    }
+                  >
+                    <Text
+                      style={[
+                        styles.checkboxText,
+                        i < attendedCount && styles.checkboxTextChecked,
+                      ]}
+                    >
+                      {i + 1}
                     </Text>
-                  </View>
-                ))
-              )}
+                  </TouchableOpacity>
+                ))}
+              </View>
             </View>
+
             <View style={styles.detailContainer}>
-              <Text style={styles.sectionTitle}>سجل الدفعات</Text>
-              {payments.length === 0 ? (
-                <Text style={styles.value}>لا يوجد سجل دفعات</Text>
-              ) : (
-                payments.map((payment) => (
-                  <View key={payment.id} style={styles.infoCard}>
-                    <Text>المبلغ: {payment.amount} $</Text>
-                    <Text>
-                      التاريخ: {formatDateArabic(payment.payment_date)}
+              <Text style={styles.sectionTitle}>مواعيد الدروس</Text>
+              {lessons.map((lesson) => (
+                <View key={lesson.id} style={styles.lessonRow}>
+                  <View style={styles.lessonInfo}>
+                    <Text style={styles.lessonDetail}>
+                      {translateDay(lesson.lesson_day)} - {lesson.lesson_time}
+                    </Text>
+                    <Text style={styles.lessonDetail}>
+                      {lesson.duration} دقيقة
                     </Text>
                   </View>
-                ))
-              )}
+                  <TouchableOpacity
+                    style={styles.editLessonButton}
+                    onPress={() => {
+                      setEditingLesson({
+                        ...lesson,
+                        first_name: student.name,
+                        last_name: "",
+                      });
+                      setEditLessonVisible(true);
+                    }}
+                  >
+                    <Text style={styles.editLessonText}>تعديل</Text>
+                  </TouchableOpacity>
+                </View>
+              ))}
+            </View>
+
+            <View style={styles.detailContainer}>
+              <Text style={styles.sectionTitle}>المعلومات المالية</Text>
+              <View
+                style={{
+                  display: "flex",
+                  flexDirection: "row",
+                  gap: spacing.sm,
+                  justifyContent: "space-between",
+                }}
+              >
+                <View style={[styles.section, { width: "45%" }]}>
+                  <Text style={styles.label}>المبلغ الكلي</Text>
+
+                  <Text style={styles.value}>{student.total_amount} $</Text>
+                </View>
+                <View style={[styles.section, { width: "45%" }]}>
+                  <Text style={styles.label}>المبلغ المتبقي</Text>
+                  <Text style={styles.value}>
+                    {student.remaining_amount !== null
+                      ? student.remaining_amount
+                      : "0"}{" "}
+                    $
+                  </Text>
+                </View>
+              </View>
             </View>
 
             {student.notes && (
@@ -272,10 +333,38 @@ export default function StudentDetailsModal({
                 <AppButton title="تعديل" onPress={() => setEditVisible(true)} />
               </View>
 
+              {!student?.is_temporary && (
+                <View style={{ flex: 1 }}>
+                  <AppButton
+                    title="دفعة"
+                    onPress={() => setPaymentModalVisible(true)}
+                    disabled={!student?.remaining_amount}
+                  />
+                </View>
+              )}
+
               <View style={{ flex: 1 }}>
                 <AppButton title="حذف" onPress={handleDelete} />
               </View>
             </View>
+            {!student?.is_temporary && (
+              <View style={{ marginTop: spacing.md }}>
+                <AppButton
+                  title="تجديد الدورة"
+                  disabled={student?.remaining_amount !== 0 || (student?.attended_count ?? 0) < (student?.total_lessons ?? 0)}
+                  onPress={async () => {
+                    try {
+                      await renewStudent(student.id);
+                      await loadStudentData();
+                      onClose();
+                      Alert.alert("نجاح", "تم تجديد الدورة");
+                    } catch (err) {
+                      Alert.alert("خطأ", "فشل تجديد الدورة");
+                    }
+                  }}
+                />
+              </View>
+            )}
           </ScrollView>
         </View>
       </View>
@@ -289,6 +378,24 @@ export default function StudentDetailsModal({
           setEditVisible(false);
 
           onClose();
+        }}
+      />
+      <AddPaymentModal
+        visible={paymentModalVisible}
+        studentId={student.id}
+        onClose={() => setPaymentModalVisible(false)}
+        onCreated={async () => {
+          await loadStudentData();
+          setPaymentModalVisible(false);
+        }}
+      />
+      <EditLessonModal
+        visible={editLessonVisible}
+        lesson={editingLesson}
+        onClose={() => setEditLessonVisible(false)}
+        onUpdated={() => {
+          setEditLessonVisible(false);
+          loadStudentData();
         }}
       />
     </Modal>
@@ -321,16 +428,23 @@ const styles = StyleSheet.create({
 
   section: {
     marginBottom: spacing.lg,
+    padding: spacing.sm,
+    borderWidth: 1,
+    borderColor: colors.border,
+    borderRadius: radius.sm,
+    display: "flex",
+    flexDirection: "row",
+    gap: spacing.sm,
+    alignItems: "center",
   },
 
   label: {
-    fontSize: typography.fontSize.sm,
-    color: colors.textSecondary,
-    marginBottom: spacing.xs,
+    fontSize: typography.fontSize.lg,
+    color: colors.primary,
   },
 
   value: {
-    fontSize: typography.fontSize.md,
+    fontSize: typography.fontSize.lg,
     color: colors.textPrimary,
     fontWeight: typography.fontWeight.medium,
   },
@@ -383,5 +497,62 @@ const styles = StyleSheet.create({
     borderRadius: radius.sm,
     padding: 14,
     marginBottom: 10,
+  },
+  checkboxGrid: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    gap: spacing.sm,
+    marginBottom: spacing.md,
+  },
+  checkbox: {
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    borderWidth: 2,
+    borderColor: colors.border,
+    alignItems: "center",
+    justifyContent: "center",
+    backgroundColor: colors.white,
+  },
+  checkboxChecked: {
+    backgroundColor: colors.primary,
+    borderColor: colors.primary,
+  },
+  checkboxText: {
+    fontWeight: typography.fontWeight.bold,
+    color: colors.textPrimary,
+  },
+  checkboxTextChecked: {
+    color: colors.white,
+  },
+  lessonRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    backgroundColor: colors.offWhite,
+    borderRadius: radius.sm,
+    padding: spacing.md,
+    marginBottom: spacing.sm,
+    borderWidth: 1,
+    borderColor: colors.border,
+  },
+  lessonInfo: {
+    flex: 1,
+  },
+  lessonDetail: {
+    fontSize: typography.fontSize.md,
+    color: colors.textPrimary,
+    fontWeight: typography.fontWeight.medium,
+  },
+  editLessonButton: {
+    backgroundColor: colors.primary,
+    borderRadius: radius.sm,
+    paddingHorizontal: spacing.md,
+    paddingVertical: spacing.sm,
+  },
+  editLessonText: {
+    color: colors.white,
+    fontWeight: typography.fontWeight.bold,
+    fontSize: typography.fontSize.sm,
   },
 });

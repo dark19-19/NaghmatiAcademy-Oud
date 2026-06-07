@@ -5,24 +5,18 @@ import {
   StyleSheet,
   TouchableOpacity,
   Alert,
+  ScrollView,
 } from "react-native";
 
 import { deleteLesson } from "../../api/lessons";
-import { useState, useEffect } from "react";
 
 import { colors } from "../../theme/colors";
 import { spacing } from "../../theme/spacing";
 import { radius } from "../../theme/radius";
 import { typography } from "../../theme/typography";
 import AppButton from "../../components/AppButton/AppButton";
-import { ScrollView } from "react-native";
-
-import { completeLesson } from "../../api/lessons";
-
-import { getLessonAttendance } from "../../api/lessons";
 
 import { translateDay } from "../../utils/dayTranslation";
-import { getWeekStartDate } from "../../utils/getWeekStartDate";
 
 interface Props {
   visible: boolean;
@@ -43,57 +37,6 @@ export default function LessonDetailsModal({
   onEdit,
   onDeleted,
 }: Props) {
-  const [completing, setCompleting] = useState(false);
-  const [attendanceThisWeek, setAttendanceThisWeek] = useState(false);
-
-  useEffect(() => {
-    if (!lesson) {
-      return;
-    }
-
-    loadAttendance();
-  }, [lesson]);
-
-  async function loadAttendance() {
-    try {
-      const res = await getLessonAttendance(lesson.id);
-      const weekStartDate = getWeekStartDate();
-
-      const hasThisWeek =
-        Array.isArray(res) &&
-        res.some(
-          (item: any) =>
-            item.week_start_date === weekStartDate ||
-            new Date(item.completed_at) >= new Date(weekStartDate),
-        );
-
-      setAttendanceThisWeek(hasThisWeek);
-    } catch (err) {
-      console.log(err);
-    } finally {
-    }
-  }
-
-  async function handleCompleteLesson() {
-    try {
-      setCompleting(true);
-
-      await completeLesson(lesson.id);
-
-      Alert.alert("نجاح", "تم إكمال الدرس");
-
-      // onUpdated();
-
-      onClose();
-    } catch (err: any) {
-      console.log(err);
-
-      Alert.alert("خطأ", err?.response?.data?.message || "فشل إكمال الدرس");
-    } finally {
-      setCompleting(false);
-    }
-  }
-
   if (!lesson) return null;
 
   async function handleDelete() {
@@ -196,28 +139,6 @@ export default function LessonDetailsModal({
                 <AppButton title="حذف" onPress={handleDelete} />
               </View>
             </View>
-            <View style={styles.completeContainer}>
-              {!lesson.is_completed && (
-                <TouchableOpacity
-                  style={styles.completeButton}
-                  onPress={handleCompleteLesson}
-                  disabled={
-                    completing ||
-                    attendanceThisWeek ||
-                    (lesson.remaining_lessons !== undefined &&
-                      lesson.remaining_lessons <= 0)
-                  }
-                >
-                  <Text style={styles.completeText}>
-                    {completing
-                      ? "جاري الإكمال..."
-                      : attendanceThisWeek
-                        ? "تم إكمال الدرس هذا الأسبوع"
-                        : "إكمال الدرس"}
-                  </Text>
-                </TouchableOpacity>
-              )}
-            </View>
           </ScrollView>
         </View>
       </View>
@@ -286,57 +207,5 @@ const styles = StyleSheet.create({
   closeText: {
     color: colors.textPrimary,
     fontWeight: typography.fontWeight.medium,
-  },
-  completeButton: {
-    backgroundColor: colors.textSecondary,
-
-    paddingVertical: spacing.md,
-
-    borderRadius: radius.md,
-
-    justifyContent: "center",
-
-    alignItems: "center",
-
-    marginBottom: spacing.md,
-  },
-
-  completeText: {
-    color: colors.white,
-
-    fontWeight: typography.fontWeight.bold,
-  },
-  completeContainer: {
-    marginTop: spacing.lg,
-  },
-
-  attendanceContainer: {
-    marginTop: 24,
-  },
-
-  attendanceTitle: {
-    fontSize: 18,
-
-    fontWeight: "700",
-
-    marginBottom: 12,
-
-    color: colors.textPrimary,
-  },
-
-  attendanceItem: {
-    padding: 12,
-
-    borderRadius: 12,
-
-    marginBottom: 10,
-  },
-
-  attendanceDate: {
-    color: colors.textPrimary,
-  },
-
-  emptyAttendance: {
-    color: colors.textSecondary,
   },
 });

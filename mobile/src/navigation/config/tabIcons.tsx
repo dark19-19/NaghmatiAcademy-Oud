@@ -8,20 +8,12 @@ export function getTabBarIcon(
   let iconName: any;
 
   switch (routeName) {
-    case 'الرئيسية':
-      iconName = 'home';
-      break;
-
-    case 'الطلاب':
-      iconName = 'people';
+    case 'إحصائيات':
+      iconName = 'stats-chart';
       break;
 
     case 'الدروس':
       iconName = 'school';
-      break;
-
-      case 'المدفوعات':
-      iconName = 'wallet';
       break;
 
     default:

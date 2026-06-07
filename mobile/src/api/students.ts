@@ -10,75 +10,45 @@ export interface LessonScheduleDto {
 }
 export interface Student {
   id: number;
-  first_name: string;
-
-  last_name: string;
-
-  contact_info?: string;
-
+  name: string;
   location?: string;
-
-  nationality?: string;
-
   total_amount: number;
-
   total_lessons: number;
-
   remaining_lessons: number;
-
-  lessons_per_week?: number;
+  attended_count: number;
   start_date?: string;
-
   lesson_schedules?: LessonScheduleDto[];
-
   paid_amount?: number;
   remaining_amount?: number;
+  is_temporary?: number;
   notes?: string;
 }
 export interface CreateStudentDto {
-  first_name: string;
-
-  last_name: string;
-
-  contact_info?: string;
-
+  name: string;
   location?: string;
-
-  nationality?: string;
-
   total_amount: number;
-
   total_lessons: number;
-
   remaining_lessons: number;
-
-  lessons_per_week?: number;
+  remaining_amount?: number;
   start_date?: string;
-
+  is_temporary?: number;
   lesson_schedules: LessonScheduleDto[];
-
   notes?: string;
 }
 
 export interface UpdateStudentDto {
-  first_name?: string;
-
-  last_name?: string;
-
-  contact_info?: string;
-
+  name?: string;
   location?: string;
-
-  nationality?: string;
-
   total_amount?: number;
-
   total_lessons?: number;
-
   remaining_lessons?: number;
-  lessons_per_week?: number;
   start_date?: string;
+  notes?: string;
 }
+export async function getStudentById(id: number) {
+  return await studentService.getStudentById(id);
+}
+
 export async function getAllStudents(search = "") {
   return await studentService.getAll(search);
 }
@@ -89,14 +59,6 @@ export async function getStudents(page = 1, limit = 10, search = "") {
 
 export async function createStudent(data: CreateStudentDto) {
   return await studentService.createStudent(data);
-}
-
-export async function markPastLessonsAttended(
-  studentId: number,
-  startDate: string,
-  totalLessons: number,
-) {
-  return await studentService.markPastLessonsAttended(studentId, startDate, totalLessons);
 }
 
 export async function updateStudent(
@@ -114,10 +76,18 @@ export async function getStudentLessons(studentId: number) {
   return await studentService.getStudentLessons(studentId);
 }
 
-export async function getStudentAttendance(studentId: number) {
-  return await studentService.getStudentAttendance(studentId);
-}
-
 export async function getStudentPayments(studentId: number) {
   return await studentService.getStudentPayments(studentId);
+}
+
+export async function renewStudent(studentId: number) {
+  return await studentService.renew(studentId);
+}
+
+export async function incrementAttendedCount(studentId: number) {
+  return await studentService.incrementAttendedCount(studentId);
+}
+
+export async function decrementAttendedCount(studentId: number) {
+  return await studentService.decrementAttendedCount(studentId);
 }

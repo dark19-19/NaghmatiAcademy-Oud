@@ -14,17 +14,19 @@ import { typography } from '../../theme/typography';
 interface Props
   extends TextInputProps {
   label?: string;
+  required?: boolean;
 }
 
 export default function AppInput({
   label,
 
   style,
+  required = false,
 
   ...props
 }: Props) {
   return (
-    <View style={styles.container}>
+    <View style={[styles.container,style]}>
       {label && (
         <Text style={styles.label}>
           {label}
@@ -34,7 +36,7 @@ export default function AppInput({
       <TextInput
         style={[
           styles.input,
-          style,
+          {borderColor: required ? colors.borderRequired : colors.border,}
         ]}
 
         placeholderTextColor={
@@ -51,7 +53,7 @@ export default function AppInput({
 
 const styles = StyleSheet.create({
   container: {
-    marginBottom: spacing.lg,
+    marginBottom: spacing.sm,
   },
 
   label: {
@@ -61,7 +63,7 @@ const styles = StyleSheet.create({
     color: colors.textPrimary,
 
     fontSize:
-      typography.fontSize.md,
+      typography.fontSize.lg,
   },
 
   input: {
@@ -80,12 +82,12 @@ const styles = StyleSheet.create({
       spacing.md,
 
     paddingVertical:
-      spacing.md,
+      spacing.sm,
 
     color:
       colors.textPrimary,
 
     fontSize:
-      typography.fontSize.md,
+      typography.fontSize.lg,
   },
 });

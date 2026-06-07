@@ -41,38 +41,22 @@ export default function EditStudentModal({
 }: Props) {
   const [loading, setLoading] = useState(false);
 
-  const [firstName, setFirstName] = useState("");
-
-  const [lastName, setLastName] = useState("");
-
-  const [contactInfo, setContactInfo] = useState("");
+  const [name, setName] = useState("");
 
   const [location, setLocation] = useState("");
 
-  const [nationality, setNationality] = useState("");
-
   const [totalAmount, setTotalAmount] = useState("");
-
-  const [lessonsPerWeek, setLessonsPerWeek] = useState("");
 
   const [notes, setNotes] = useState("");
 
   useEffect(() => {
     if (!student) return;
 
-    setFirstName(student.first_name || "");
-
-    setLastName(student.last_name || "");
-
-    setContactInfo(student.contact_info || "");
+    setName(student.name || "");
 
     setLocation(student.location || "");
 
-    setNationality(student.nationality || "");
-
     setTotalAmount(String(student.total_amount || ""));
-
-    setLessonsPerWeek(String(student.lessons_per_week || ""));
 
     setNotes(student.notes || "");
   }, [student]);
@@ -81,7 +65,7 @@ export default function EditStudentModal({
     if (!student) return;
 
     try {
-      if (!firstName.trim() || !lastName.trim() || !totalAmount.trim()) {
+      if (!name.trim() || !totalAmount.trim()) {
         Alert.alert("خطأ", "يرجى تعبئة الحقول المطلوبة");
 
         return;
@@ -98,15 +82,9 @@ export default function EditStudentModal({
       setLoading(true);
 
       await updateStudent(student.id, {
-        first_name: firstName.trim(),
-
-        last_name: lastName.trim(),
-
-        contact_info: contactInfo.trim() || undefined,
+        name: name.trim(),
 
         location: location.trim() || undefined,
-
-        nationality: nationality.trim() || undefined,
 
         notes: notes.trim() || undefined,
       });
@@ -147,24 +125,10 @@ export default function EditStudentModal({
               <Text style={styles.title}>تعديل الطالب</Text>
 
               <AppInput
-                label="الاسم الأول *"
-                value={firstName}
-                onChangeText={setFirstName}
+                label="الاسم *"
+                value={name}
+                onChangeText={setName}
                 placeholder="مجد.."
-              />
-
-              <AppInput
-                label="الاسم الأخير *"
-                value={lastName}
-                onChangeText={setLastName}
-                placeholder="درويش.."
-              />
-
-              <AppInput
-                label="معلومات التواصل"
-                value={contactInfo}
-                onChangeText={setContactInfo}
-                placeholder="رقم الهاتف أو حساب التواصل الاجتماعي.."
               />
 
               <AppInput
@@ -172,13 +136,6 @@ export default function EditStudentModal({
                 value={location}
                 onChangeText={setLocation}
                 placeholder="سلمية.."
-              />
-
-              <AppInput
-                label="الجنسية"
-                value={nationality}
-                onChangeText={setNationality}
-                placeholder="سوري.."
               />
 
               <AppInput
@@ -222,7 +179,6 @@ const styles = StyleSheet.create({
     backgroundColor: colors.white,
     borderRadius: radius.xl,
     padding: spacing.lg,
-    maxHeight: "90%",
   },
 
   title: {

@@ -2,11 +2,10 @@ import { NavigationContainer } from "@react-navigation/native";
 import { createBottomTabNavigator } from "@react-navigation/bottom-tabs";
 
 import HomeScreen from "../screens/Home/HomeScreen";
-import StudentsScreen from "../screens/Students/StudentsScreen";
 import LessonsScreen from "../screens/Lessons/LessonsScreen";
-import PaymentsScreen from "../screens/Payments/PaymentsScreen";
 import SettingsScreen from "../screens/Settings/SettingsScreen";
 import { getTabBarIcon } from "./config/tabIcons";
+import CentralTabButton from "./components/CentralTabButton";
 
 import { colors } from "../theme";
 
@@ -19,6 +18,7 @@ export default function RootNavigator() {
     <NavigationContainer>
       <View style={{ flex: 1 }}>
         <Tab.Navigator
+          initialRouteName="الدروس"
           screenOptions={({ route }) => ({
             headerShown: false,
 
@@ -29,24 +29,23 @@ export default function RootNavigator() {
             tabBarIcon: ({ color, size }) =>
               getTabBarIcon(route.name, color, size),
             tabBarStyle: {
-              height: 70,
+              height: 50,
 
               paddingBottom: 10,
 
-              paddingTop: 10,
-
               position: "absolute",
-
-              overflow: "visible",
-              borderTopWidth: 0,
-              zIndex: 1,
             },
           })}
         >
-          <Tab.Screen name="الرئيسية" component={HomeScreen} />
-          <Tab.Screen name="الطلاب" component={StudentsScreen} />
-          <Tab.Screen name="الدروس" component={LessonsScreen} />
-          <Tab.Screen name="المدفوعات" component={PaymentsScreen} />
+          <Tab.Screen name="إحصائيات" component={HomeScreen} />
+          <Tab.Screen
+            name="الدروس"
+            component={LessonsScreen}
+            options={{
+              tabBarButton: (props) => <CentralTabButton {...props} />,
+              tabBarLabel: () => null,
+            }}
+          />
           <Tab.Screen name="الإعدادات" component={SettingsScreen} />
         </Tab.Navigator>
       </View>

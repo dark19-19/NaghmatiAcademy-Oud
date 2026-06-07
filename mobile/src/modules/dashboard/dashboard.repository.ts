@@ -3,27 +3,6 @@ import {
   dbGet,
 } from '../../database/helpers';
 
-export async function getFinancialSummary() {
-  return dbGet(
-    `
-    SELECT
-      COALESCE(
-        SUM(total_amount),
-        0
-      ) as total_amount,
-
-      COALESCE(
-        (
-          SELECT SUM(amount)
-          FROM payments
-        ),
-        0
-      ) as total_paid
-    FROM students
-    `
-  );
-}
-
 export async function getStudentsNearFinish() {
   return dbAll(
     `
@@ -31,24 +10,30 @@ export async function getStudentsNearFinish() {
     FROM students
 
     WHERE
-      remaining_lessons IS NOT NULL
-      AND remaining_lessons <= 3 AND remaining_lessons > 0
+      total_lessons - attended_count <= 3
 
     ORDER BY remaining_lessons ASC
     `
   );
 }
 
-export async function getCompletedLessonsToday() {
+export async function getPaymentsThisMonth() {
+  const now = new Date();
+  const year = now.getFullYear();
+  const month = now.getMonth() + 1;
+  const startDate = `${year}-${String(month).padStart(2, "0")}-01`;
+  const endDate =
+    month === 12
+      ? `${year + 1}-01-01`
+      : `${year}-${String(month + 1).padStart(2, "0")}-01`;
+
   return dbGet(
     `
-    SELECT COUNT(*) as count
-
-    FROM lesson_attendance
-
-    WHERE DATE(completed_at) =
-      DATE('now')
-    `
+    SELECT COALESCE(SUM(amount), 0) as total
+    FROM payments
+    WHERE payment_date >= ? AND payment_date < ?
+    `,
+    [startDate, endDate],
   );
 }
 

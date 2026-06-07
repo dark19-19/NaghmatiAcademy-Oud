@@ -27,6 +27,7 @@ import { typography } from "../../theme/typography";
 import AppTimePicker from "../../components/AppTimePicker/AppTimePicker";
 
 import { translateDay } from "../../utils/dayTranslation";
+import { timeToMinutes } from "../../utils/timeToMinutes";
 
 interface Props {
   visible: boolean;
@@ -114,6 +115,14 @@ export default function EditLessonModal({
 
   async function handleUpdate() {
     try {
+      if (lessonTime !== "12:00 AM") {
+        const mins = timeToMinutes(lessonTime);
+        if (isNaN(mins) || mins < 540) {
+          Alert.alert("خطأ", "الوقت غير مسموح به. الأوقات المسموحة من 9 صباحاً حتى 12 منتصف الليل");
+          return;
+        }
+      }
+
       setLoading(true);
 
       await updateLesson(lesson.id, {

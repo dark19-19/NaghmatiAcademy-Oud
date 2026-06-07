@@ -1,6 +1,5 @@
 import { LessonsRepository } from "./lessons.repository";
 import { CreateLessonDto, UpdateLessonDto } from "./lessons.types";
-import * as AttendanceService from "./attendance.service";
 import { getCurrentDay } from "../../utils/getCurrentDay";
 
 export const LessonsService = {
@@ -44,20 +43,8 @@ export const LessonsService = {
     return LessonsRepository.delete(id);
   },
 
-  async syncLessonStatus() {
-    // This method is a placeholder and currently unused.
-    // A future implementation can evaluate lessons by day/time and deactivate them.
-    const lessons = (await LessonsRepository.findScheduled()) as any[];
-
-    return lessons;
-  },
-  async autoCompleteLessons() {
-    return AttendanceService.autoCompleteTodayLessons();
-  },
-
   async getTodayLessons() {
     const currentDay = getCurrentDay();
-
     return LessonsRepository.getTodayLessons(currentDay);
   },
 };

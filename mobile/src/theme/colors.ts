@@ -7,7 +7,7 @@ export const colors = {
   primaryLight: '#6FA9E6',
   primary: '#3B82C4',
   primaryDark: '#1E5F92',
-  doneBackground: '#e7f3fa',
+  doneBackground: '#dae8f5',
 
   // Deep Background Accent
   darkEnd: '#0F172A',
@@ -20,6 +20,7 @@ export const colors = {
   // Borders
   border: '#D7E2EE',
   borderDark: '#B8C7D6',
+  borderRequired: '#a8e9fa',
 
   // Success
   successBackground: '#EEF8F1',
@@ -34,6 +35,8 @@ export const colors = {
   errorText: '#412220',
   error: '#F44336',
   errorFlutter: "#EF9A9A",
+
+  warning: 'rgba(255, 165, 0, 0.8)',
 
   // Overlay
   overlay: 'rgba(15, 23, 42, 0.4)',

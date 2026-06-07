@@ -12,15 +12,15 @@ import { getTodayLessons } from "../../api/lessons";
 
 import { getDashboard } from "../../api/dashboard";
 
+import { getStudentById, Student } from "../../api/students";
+
 import { translateDay } from "../../utils/dayTranslation";
 
 import { colors } from "../../theme/colors";
 import ScreenContainer from "../../components/ScreenContainer/ScreenContainer";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { autoCompleteLessons } from "../../api/lessons";
 import { spacing, radius } from "../../theme";
-import LessonDetailsModal from "../../modals/LessonDetailsModal/LessonDetailsModal";
-import EditLessonModal from "../../modals/EditLessonModal/EditLessonModal";
+import StudentDetailsModal from "../../modals/StudentDetailsModal/StudentDetailsModal";
 
 type Lesson = {
   id: number;
@@ -35,17 +35,9 @@ type Lesson = {
 };
 
 type Dashboard = {
-  financial: {
-    total_amount: number;
-
-    total_paid: number;
-
-    remaining: number;
-  };
+  thisMonthPayments: number;
 
   nearFinish: any[];
-
-  completedToday: number;
 
   weeklyLoad: any[];
 };
@@ -58,18 +50,8 @@ export default function HomeScreen() {
   const [todayLessons, setTodayLessons] = useState<Lesson[]>([]);
 
   const [dashboard, setDashboard] = useState<Dashboard>({
-    financial: {
-      total_amount: 0,
-
-      total_paid: 0,
-
-      remaining: 0,
-    },
-
+    thisMonthPayments: 0,
     nearFinish: [],
-
-    completedToday: 0,
-
     weeklyLoad: [],
   });
 
@@ -77,10 +59,18 @@ export default function HomeScreen() {
 
   const [loading, setLoading] = useState(true);
 
-  const [selectedLesson, setSelectedLesson] = useState<any>(null);
+  const [selectedStudent, setSelectedStudent] = useState<Student | null>(null);
+  const [studentDetailsVisible, setStudentDetailsVisible] = useState(false);
 
-  const [detailsVisible, setDetailsVisible] = useState(false);
-  const [editVisible, setEditVisible] = useState(false);
+  async function handleLessonPress(lesson: any) {
+    try {
+      const student = await getStudentById(lesson.student_id);
+      setSelectedStudent(student);
+      setStudentDetailsVisible(true);
+    } catch (err) {
+      console.log(err);
+    }
+  }
 
   /*
   LOAD TODAY LESSONS
@@ -117,8 +107,6 @@ export default function HomeScreen() {
   async function initializeHome() {
     try {
       setLoading(true);
-      await autoCompleteLessons();
-
       await Promise.all([loadTodayLessons(), loadDashboardData()]);
     } catch (err) {
       console.log(err);
@@ -162,11 +150,7 @@ export default function HomeScreen() {
     return (
       <LessonCard
         lesson={item}
-        onPress={() => {
-          setSelectedLesson(item);
-
-          setDetailsVisible(true);
-        }}
+        onPress={() => handleLessonPress(item)}
       />
     );
   }
@@ -194,32 +178,12 @@ export default function HomeScreen() {
             FINANCIAL
             */}
 
-                <View style={styles.cardsRow}>
-                  <View style={styles.card}>
-                    <Text style={styles.cardTitle}>إجمالي المبالغ</Text>
+                <View style={styles.card}>
+                  <Text style={styles.cardTitle}>مدفوعات هذا الشهر</Text>
 
-                    <Text style={styles.cardValue}>
-                      {dashboard.financial.total_amount}
-                    </Text>
-                  </View>
-
-                  <View style={styles.card}>
-                    <Text style={styles.cardTitle}>المدفوع</Text>
-
-                    <Text style={styles.cardValue}>
-                      {dashboard.financial.total_paid}
-                    </Text>
-                  </View>
-                </View>
-
-                <View style={styles.cardsRow}>
-                  <View style={styles.card}>
-                    <Text style={styles.cardTitle}>المتبقي</Text>
-
-                    <Text style={styles.cardValue}>
-                      {dashboard.financial.remaining}
-                    </Text>
-                  </View>
+                  <Text style={styles.cardValue}>
+                    {dashboard.thisMonthPayments}
+                  </Text>
                 </View>
 
                 {/*
@@ -237,11 +201,10 @@ export default function HomeScreen() {
                     dashboard.nearFinish.map((student) => (
                       <View key={student.id} style={styles.rowItem}>
                         <Text>
-                          #{student.id} - {student.first_name}{" "}
-                          {student.last_name}
+                          {student.name}{student.location ? ` - ${student.location}` : ""}
                         </Text>
 
-                        <Text>{student.remaining_lessons}</Text>
+                        <Text>{student.total_lessons - student.attended_count}</Text>
                       </View>
                     ))
                   )}
@@ -275,21 +238,14 @@ export default function HomeScreen() {
               !loading ? <Text>لا توجد دروس اليوم</Text> : null
             }
           />
-        <LessonDetailsModal
-          visible={detailsVisible}
-          lesson={selectedLesson}
-          onClose={() => setDetailsVisible(false)}
-          onEdit={() => {
-            setEditVisible(true);
-            setDetailsVisible(false);
+        <StudentDetailsModal
+          visible={studentDetailsVisible}
+          student={selectedStudent}
+          onClose={() => setStudentDetailsVisible(false)}
+          onDeleted={() => {
+            setStudentDetailsVisible(false);
+            initializeHome();
           }}
-          onDeleted={initializeHome}
-        />
-        <EditLessonModal
-          visible={editVisible}
-          lesson={selectedLesson}
-          onClose={() => setEditVisible(false)}
-          onUpdated={initializeHome}
         />
       </SafeAreaView>
     </ScreenContainer>
@@ -299,8 +255,8 @@ export default function HomeScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    padding: spacing.md,
-    paddingBottom: 70,
+    padding: spacing.sm,
+    paddingBottom: 50,
   },
 
   listContent: {
@@ -312,14 +268,6 @@ const styles = StyleSheet.create({
   /*
     CARDS
     */
-
-  cardsRow: {
-    flexDirection: "row",
-
-    gap: 12,
-
-    marginBottom: 12,
-  },
 
   card: {
     flex: 1,

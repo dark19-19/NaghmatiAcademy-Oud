@@ -14,30 +14,28 @@ export class StudentsRepository {
       await dbRun(
     `
     INSERT INTO students (
-      first_name,
-      last_name,
-      contact_info,
+      name,
       location,
-      nationality,
       total_amount,
       total_lessons,
       remaining_lessons,
+      remaining_amount,
       start_date,
-      lessons_per_week
+      notes,
+      is_temporary
     )
-    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
     `,
     [
-      data.first_name,
-      data.last_name,
-      data.contact_info,
+      data.name,
       data.location || null,
-      data.nationality || null,
       data.total_amount,
       data.total_lessons,
       data.remaining_lessons,
+      data.remaining_amount,
       data.start_date,
-      data.lessons_per_week
+      data.notes || null,
+      data.is_temporary ?? 0
     ]
   );
   /*
@@ -103,13 +101,7 @@ export class StudentsRepository {
       COALESCE(
         SUM(payments.amount),
         0
-      ) as paid_amount,
-
-      students.total_amount -
-      COALESCE(
-        SUM(payments.amount),
-        0
-      ) as remaining_amount
+      ) as paid_amount
 
     FROM students
 
@@ -123,15 +115,11 @@ export class StudentsRepository {
     if (search) {
       sql += `
         WHERE
-          first_name LIKE ?
-          OR last_name LIKE ?
-          OR contact_info LIKE ?
+          name LIKE ?
       `;
 
       params.push(
         `%${search}%`,
-        `%${search}%`,
-        `%${search}%`
       );
     }
 
@@ -158,13 +146,7 @@ export class StudentsRepository {
       COALESCE(
         SUM(payments.amount),
         0
-      ) as paid_amount,
-
-      students.total_amount -
-      COALESCE(
-        SUM(payments.amount),
-        0
-      ) as remaining_amount
+      ) as paid_amount
 
     FROM students
 
@@ -215,17 +197,9 @@ export class StudentsRepository {
   }
 
   async deleteStudentWithEverything(id: number): Promise<void> {
-    const sql1 = `DELETE FROM payments WHERE student_id = ?`;
-    await dbRun(sql1, [id]);
-
-    const sql2 = `DELETE FROM lesson_attendance WHERE lesson_id IN (SELECT id FROM lessons WHERE student_id = ?)`
-    await dbRun(sql2, [id])
-
-    const sql3 = 'DELETE FROM lessons WHERE student_id = ?';
-    await dbRun(sql3, [id]);
-
-    const sql4 = 'DELETE FROM students WHERE id = ?';
-    await dbRun(sql4, [id]);
+    await dbRun(`DELETE FROM payments WHERE student_id = ?`, [id]);
+    await dbRun('DELETE FROM lessons WHERE student_id = ?', [id]);
+    await dbRun('DELETE FROM students WHERE id = ?', [id]);
   }
 
   async  getStudentLessons(
@@ -244,31 +218,6 @@ export class StudentsRepository {
   );
 }
 
- async  getStudentAttendance(
-  studentId: number
-) {
-  return dbAll(
-    `
-    SELECT
-      lesson_attendance.*,
-
-      lessons.lesson_day,
-
-      lessons.lesson_time
-
-    FROM lesson_attendance
-
-    INNER JOIN lessons
-    ON lessons.id =
-      lesson_attendance.lesson_id
-
-    WHERE lessons.student_id = ?
-
-    ORDER BY completed_at DESC
-    `,
-    [studentId]
-  );
-}
  async getStudentPayments(
   studentId: number
 ) {
@@ -284,23 +233,31 @@ export class StudentsRepository {
     [studentId]
   );
 }
-async createAttendance(lessonId: number, weekStartDate: string, completedAt: string): Promise<void> {
+async renew(studentId: number): Promise<void> {
+  const student = await this.findById(studentId);
   await dbRun(
-    `INSERT INTO lesson_attendance (lesson_id, week_start_date, completed_at) VALUES (?, ?, ?)`,
-    [lessonId, weekStartDate, completedAt]
+    `UPDATE students SET attended_count = 0, remaining_amount = total_amount WHERE id = ?`,
+    [studentId],
   );
 }
 
-async updateRemainingLessons(studentId: number, remaining: number): Promise<void> {
-  await dbRun(`UPDATE students SET remaining_lessons = ? WHERE id = ?`, [remaining, studentId]);
+async incrementAttendedCount(studentId: number): Promise<void> {
+  await dbRun(`UPDATE students SET attended_count = attended_count + 1 WHERE id = ?`, [studentId]);
+
+  const student = await dbGet<any>(`SELECT is_temporary, total_lessons, attended_count FROM students WHERE id = ?`, [studentId]);
+  if (student?.is_temporary && student.attended_count >= 1) {
+    await this.deleteStudentWithEverything(studentId);
+  }
+}
+
+async decrementAttendedCount(studentId: number): Promise<void> {
+  await dbRun(`UPDATE students SET attended_count = MAX(0, attended_count - 1) WHERE id = ?`, [studentId]);
 }
 
 async getAll(search: string) {
   const sql= `SELECT * FROM students
           WHERE
-          first_name LIKE ?
-          OR last_name LIKE ?
-          OR contact_info LIKE ?`
-  return dbAll(sql, [`%${search}%`,`%${search}%`,`%${search}%`])
+          name LIKE ?`
+  return dbAll(sql, [`%${search}%`])
 }
 }

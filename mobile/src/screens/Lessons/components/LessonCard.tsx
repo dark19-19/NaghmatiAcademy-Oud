@@ -13,22 +13,15 @@ import App from "../../../../App";
 import { radius } from "../../../theme/radius";
 import { translateDay } from "../../../utils/dayTranslation";
 import { Ionicons } from "@expo/vector-icons";
+import { typography } from "../../../theme";
 
 export default function LessonCard({ lesson, onPress }: any) {
-  const studentName = `${lesson.first_name} ${lesson.last_name}`;
+  const studentName = `${lesson.name}`;
 
-  const lessonSchedule = `${translateDay(
-    lesson.lesson_day,
-  )} - ${lesson.lesson_time}`;
+  // const lessonSchedule = `${translateDay(
+  //   lesson.lesson_day,
+  // )} - ${lesson.lesson_time}`;
 
-  const date = new Date(lesson.lesson_datetime);
-
-  const formattedDate = date.toLocaleDateString("ar");
-
-  const formattedTime = date.toLocaleTimeString("ar", {
-    hour: "2-digit",
-    minute: "2-digit",
-  });
 
   return (
     <TouchableOpacity
@@ -36,37 +29,17 @@ export default function LessonCard({ lesson, onPress }: any) {
       activeOpacity={0.9}
       onPress={() => onPress?.(lesson)}
     >
-      <Text style={styles.name}>
-        #{lesson.student_id} - {studentName}
+      <View>
+        <Text style={styles.name}>
+           {studentName}{lesson.location ? ` - ${lesson.location}` : ""}
+        </Text>
+        {lesson.is_temporary ? (
+          <Text style={styles.tempBadge}>مؤقت</Text>
+        ) : null}
+      </View>
+      <Text style={styles.schedule}>
+        {lesson.lesson_time}
       </Text>
-
-      <Text style={styles.schedule}>{lessonSchedule}</Text>
-
-      <Text style={styles.duration}>{lesson.duration} دقيقة</Text>
-
-      {!lesson.is_active ? (
-        <View style={styles.badge}>
-          <Ionicons
-            name="checkmark-done-circle"
-            size={15}
-            color={colors.success}
-          />
-        </View>
-      ) : (
-        <View style={styles.badge}>
-          <Ionicons name="time" size={15} color={colors.primary} />
-        </View>
-      )}
-
-      {lesson.attended_this_week ? (
-        <View style={styles.badge2}>
-          <Ionicons name="checkmark" size={15} color={colors.success} />
-        </View>
-      ) : (
-        <View style={styles.badge2}>
-          <Ionicons name="close" size={15} color={colors.error} />
-        </View>
-      )}
     </TouchableOpacity>
   );
 }
@@ -74,28 +47,21 @@ export default function LessonCard({ lesson, onPress }: any) {
 const styles = StyleSheet.create({
   name: {
     fontWeight: "bold",
-    marginBottom: 5,
+    fontSize: typography.fontSize.lg,
+  },
+  tempBadge: {
+    fontSize: 11,
+    color: colors.white,
+    backgroundColor: colors.primary,
+    paddingHorizontal: 6,
+    paddingVertical: 2,
+    borderRadius: 4,
+    overflow: "hidden",
+    fontWeight: "600",
   },
 
   info: {
     color: colors.textSecondary,
-  },
-
-  status: {
-    marginTop: 10,
-    fontWeight: "bold",
-  },
-
-  completed: {
-    color: "green",
-  },
-
-  cancelled: {
-    color: "red",
-  },
-
-  scheduled: {
-    color: "orange",
   },
 
   card: {
@@ -105,11 +71,11 @@ const styles = StyleSheet.create({
 
     borderRadius: radius.lg,
 
-    padding: spacing.lg,
+    paddingHorizontal: spacing.md,
 
-    marginBottom: spacing.md,
+    marginBottom: spacing.xs,
 
-    minHeight: 110,
+    minHeight: 80,
 
     justifyContent: "center",
 
@@ -124,25 +90,5 @@ const styles = StyleSheet.create({
     marginTop: 6,
 
     color: colors.textSecondary,
-  },
-
-  duration: {
-    marginTop: 4,
-
-    color: colors.textSecondary,
-  },
-  badge: {
-    position: "absolute",
-    top: 10,
-    right: 10,
-    width: 15,
-    height: 15,
-  },
-  badge2: {
-    position: "absolute",
-    top: 30,
-    right: 10,
-    width: 15,
-    height: 15,
   },
 });

@@ -18,7 +18,8 @@ import AppInput from "../../components/AppInput/AppInput";
 
 import AppButton from "../../components/AppButton/AppButton";
 
-import { createStudent, markPastLessonsAttended } from "../../api/students";
+import { createStudent } from "../../api/students";
+import { createPaymentRecord } from "../../api/payments";
 
 import { colors } from "../../theme/colors";
 import { spacing } from "../../theme/spacing";
@@ -28,6 +29,7 @@ import { typography } from "../../theme/typography";
 import AppTimePicker from "../../components/AppTimePicker/AppTimePicker";
 import { translateDay } from "../../utils/dayTranslation";
 import { checkLessonAvailability } from "../../api/lessons";
+import { timeToMinutes } from "../../utils/timeToMinutes";
 interface Props {
   visible: boolean;
   onClose: () => void;
@@ -43,21 +45,17 @@ export default function AddStudentModal({
   const [startDate, setStartDate] = useState(new Date());
   const [showDatePicker, setShowDatePicker] = useState(false);
 
+  const [isTemporary, setIsTemporary] = useState(false);
+
   const [loading, setLoading] = useState(false);
 
-  const [firstName, setFirstName] = useState("");
+  const [remainingAmount, setRemainingAmount] = useState("0");
 
-  const [lastName, setLastName] = useState("");
-
-  const [contactInfo, setContactInfo] = useState("");
+  const [name, setName] = useState("");
 
   const [location, setLocation] = useState("");
 
-  const [nationality, setNationality] = useState("");
-
   const [totalAmount, setTotalAmount] = useState("");
-
-  const [lessonsPerWeek, setLessonsPerWeek] = useState("");
 
   const [notes, setNotes] = useState("");
 
@@ -65,21 +63,27 @@ export default function AddStudentModal({
 
   const [lessonSchedules, setLessonSchedules] = useState<any[]>([]);
 
+  const [tempLessonDay, setTempLessonDay] = useState("sunday");
+  const [tempLessonTime, setTempLessonTime] = useState("1:00 PM");
+  const [tempDuration, setTempDuration] = useState("45");
+  const [tempAvailable, setTempAvailable] = useState(true);
+
   const [availabilityMap, setAvailabilityMap] = useState<
     Record<number, boolean>
   >({});
 
-  function handleWeeklyLessonsChange(value: string) {
-    setLessonsPerWeek(value);
+  function handleTotalLessonsChange(value: string) {
+    setTotalLessons(value);
 
     const count = Number(value);
 
-    if (isNaN(count) || count <= 0) {
+    if (isNaN(count) || count <= 0 || count % 4 !== 0) {
       setLessonSchedules([]);
       setAvailabilityMap({});
-
       return;
     }
+
+    const schedulesCount = count / 4;
 
     const defaultDays = [
       "sunday",
@@ -91,7 +95,7 @@ export default function AddStudentModal({
       "saturday",
     ];
 
-    const schedules = Array.from({ length: count }, (_, index) => ({
+    const schedules = Array.from({ length: schedulesCount }, (_, index) => ({
       lesson_day: defaultDays[index % defaultDays.length],
       lesson_time: "1:00 PM",
       duration: "45",
@@ -122,61 +126,105 @@ export default function AddStudentModal({
     }
   }
 
+  async function checkTempAvailability(day: string, time: string) {
+    if (!day || !time) return;
+    try {
+      const res = await checkLessonAvailability(day, time);
+      setTempAvailable(res.available);
+    } catch (err) {
+      console.log(err);
+    }
+  }
+
   async function handleSubmit() {
     try {
-      if (
-        !firstName.trim() ||
-        !lastName.trim() ||
+      if(!isTemporary) {
+        if (
+        !name.trim() ||
         !totalAmount.trim() ||
         !totalLessons.trim() ||
-        !lessonsPerWeek.trim() ||
         !lessonSchedules
       ) {
         Alert.alert("خطأ", "يرجى تعبئة الحقول المطلوبة");
 
         return;
       }
-
-      const parsedAmount = parseFloat(totalAmount);
-
-      if (isNaN(parsedAmount)) {
-        Alert.alert("خطأ", "المبلغ غير صالح");
-
-        return;
+      } else {
+        if(!name.trim()) {
+          Alert.alert("خطأ", "يرجى تعبئة الحقول المطلوبة");
+          return;
+        }
       }
 
       setLoading(true);
 
-      const studentId = await createStudent({
-        first_name: firstName.trim(),
-        last_name: lastName.trim(),
+      const parsedAmount = parseFloat(totalAmount);
+      const totalLessonsNum = Number(totalLessons);
 
-        contact_info: contactInfo.trim() || undefined,
+      if (!isTemporary) {
+        if (isNaN(parsedAmount)) {
+          Alert.alert("خطأ", "المبلغ غير صالح");
+          return;
+        }
+
+        if (isNaN(totalLessonsNum) || totalLessonsNum <= 0 || totalLessonsNum % 4 !== 0) {
+          Alert.alert("خطأ", "عدد الدروس يجب أن يكون من مضاعفات 4");
+          return;
+        }
+
+        const invalidTime = lessonSchedules.find((s) => !isTimeInRange(s.lesson_time));
+        if (invalidTime) {
+          Alert.alert("خطأ", `الوقت ${invalidTime.lesson_time} غير مسموح به. الأوقات المسموحة من 9 صباحاً حتى 12 منتصف الليل`);
+          return;
+        }
+      } else {
+        if (tempLessonTime !== "12:00 AM") {
+          const mins = timeToMinutes(tempLessonTime);
+          if (isNaN(mins) || mins < 540) {
+            Alert.alert("خطأ", "الوقت غير مسموح به. الأوقات المسموحة من 9 صباحاً حتى 12 منتصف الليل");
+            return;
+          }
+        }
+        if (!tempAvailable) {
+          Alert.alert("خطأ", "الموعد محجوز، اختر يوماً أو وقتاً آخر");
+          return;
+        }
+      }
+
+      const lessonSchedulesFinal = isTemporary
+        ? [{ lesson_day: tempLessonDay, lesson_time: tempLessonTime, duration: Number(tempDuration) }]
+        : lessonSchedules.map((lesson) => ({
+            lesson_day: lesson.lesson_day,
+            lesson_time: lesson.lesson_time,
+            duration: Number(lesson.duration),
+          }));
+
+      const studentId = await createStudent({
+        name: name.trim(),
 
         location: location.trim() || undefined,
 
-        nationality: nationality.trim() || undefined,
-
-        total_amount: parsedAmount,
+        total_amount: isTemporary ? 0 : parsedAmount,
 
         notes: notes.trim() || undefined,
-        total_lessons: Number(totalLessons),
+        total_lessons: isTemporary ? 1 : totalLessonsNum,
+        remaining_lessons: isTemporary ? 1 : totalLessonsNum,
+        remaining_amount: isTemporary ? 0 : (parseFloat(remainingAmount) || 0),
+        is_temporary: isTemporary ? 1 : undefined,
 
-        lessons_per_week: Number(lessonsPerWeek),
-        remaining_lessons: Number(totalLessons),
-
-        lesson_schedules: lessonSchedules.map((lesson) => ({
-          lesson_day: lesson.lesson_day,
-
-          lesson_time: lesson.lesson_time,
-
-          duration: Number(lesson.duration),
-        })),
+        lesson_schedules: lessonSchedulesFinal,
       });
 
-      if (studentType === "past" && startDate) {
-        const dateStr = startDate.toISOString().split("T")[0];
-        await markPastLessonsAttended(studentId, dateStr, Number(totalLessons));
+      if (!isTemporary && remainingAmount.trim()) {
+        const paymentAmount = parseFloat(remainingAmount);
+        if (!isNaN(paymentAmount) && paymentAmount >= 0) {
+          await createPaymentRecord({
+            student_id: studentId,
+            amount: parsedAmount - paymentAmount,
+            payment_date: new Date().toISOString(),
+            notes: "الدفعة الأولى",
+          });
+        }
       }
 
       Alert.alert("نجاح", "تم إضافة الطالب بنجاح");
@@ -200,30 +248,32 @@ export default function AddStudentModal({
 
   function resetForm() {
     setLoading(false);
+    setIsTemporary(false);
     setStudentType("new");
     setStartDate(new Date());
     setShowDatePicker(false);
-    setFirstName("");
-    setLastName("");
-    setContactInfo("");
+    setRemainingAmount("0");
+    setName("");
     setLocation("");
-    setNationality("");
     setTotalAmount("");
-    setLessonsPerWeek("");
     setNotes("");
     setTotalLessons("");
     setLessonSchedules([]);
     setAvailabilityMap({});
+    setTempLessonDay("sunday");
+    setTempLessonTime("1:00 PM");
+    setTempDuration("45");
+    setTempAvailable(true);
   }
 
   const days = [
-      "sunday",
-      "monday",
-      "tuesday",
-      "wednesday",
-      "thursday",
-      "friday",
-      "saturday",
+    "sunday",
+    "monday",
+    "tuesday",
+    "wednesday",
+    "thursday",
+    "friday",
+    "saturday",
   ];
 
   const duplicateScheduleKeys = lessonSchedules.map(
@@ -233,8 +283,16 @@ export default function AddStudentModal({
   const hasDuplicateSchedule =
     new Set(duplicateScheduleKeys).size !== duplicateScheduleKeys.length;
 
-  const hasConflict =
-    Object.values(availabilityMap).includes(false) || hasDuplicateSchedule;
+  const hasConflict = isTemporary ? !tempAvailable : (Object.values(availabilityMap).includes(false) || hasDuplicateSchedule);
+
+  const lessonsCount = Number(totalLessons);
+  const totalLessonsWarning = totalLessons.trim() !== "" && (isNaN(lessonsCount) || lessonsCount <= 0 || lessonsCount % 4 !== 0);
+
+  function isTimeInRange(time: string): boolean {
+    if (time === "12:00 AM") return true;
+    const minutes = timeToMinutes(time);
+    return minutes >= 540 && minutes < 1440;
+  }
 
   return (
     <Modal
@@ -257,111 +315,133 @@ export default function AddStudentModal({
             >
               <Text style={styles.title}>إضافة طالب</Text>
 
-              <View style={styles.tabContainer}>
+              <View style={styles.tempToggle}>
                 <TouchableOpacity
-                  style={[styles.tab, studentType === "new" && styles.tabActive]}
-                  onPress={() => setStudentType("new")}
+                  style={[styles.tempToggleButton, !isTemporary && styles.tempToggleActive]}
+                  onPress={() => setIsTemporary(false)}
                 >
-                  <Text style={[styles.tabText, studentType === "new" && styles.tabTextActive]}>طالب جديد</Text>
+                  <Text style={[styles.tempToggleText, !isTemporary && styles.tempToggleTextActive]}>طالب عادي</Text>
                 </TouchableOpacity>
                 <TouchableOpacity
-                  style={[styles.tab, studentType === "past" && styles.tabActive]}
-                  onPress={() => setStudentType("past")}
+                  style={[styles.tempToggleButton, isTemporary && styles.tempToggleActive]}
+                  onPress={() => setIsTemporary(true)}
                 >
-                  <Text style={[styles.tabText, studentType === "past" && styles.tabTextActive]}>طالب سابق</Text>
+                  <Text style={[styles.tempToggleText, isTemporary && styles.tempToggleTextActive]}>طالب مؤقت</Text>
                 </TouchableOpacity>
               </View>
 
-              {studentType === "past" && (
+              <View
+                style={{
+                  flexDirection: "row",
+                  gap: spacing.sm,
+                  justifyContent: "space-between",
+                }}
+              >
+                <AppInput
+                  label="الاسم *"
+                  value={name}
+                  onChangeText={setName}
+                  placeholder="مجد.."
+                  style={{ width: isTemporary ? "100%" : "45%" }}
+                  required={true}
+                />
+
+                <AppInput
+                  label="الموقع"
+                  value={location}
+                  onChangeText={setLocation}
+                  placeholder="سلمية.."
+                  style={isTemporary ? { display: "none" } : { width: "45%" }}
+                />
+              </View>
+
+              {isTemporary ? (
                 <>
-                  <Text style={styles.label}>تاريخ البدء</Text>
-                  <TouchableOpacity
-                    style={styles.dateButton}
-                    onPress={() => setShowDatePicker(true)}
-                  >
-                    <Text style={styles.dateText}>
-                      {startDate.toLocaleDateString("ar")}
-                    </Text>
-                  </TouchableOpacity>
-                  {showDatePicker && (
-                    <DateTimePicker
-                      value={startDate}
-                      mode="date"
-                      display="default"
-                      onChange={(event, date) => {
-                        setShowDatePicker(false);
-                        if (date) setStartDate(date);
-                      }}
-                    />
-                  )}
+                  <Text style={styles.sectionTitle}>موعد الدرس</Text>
+
+                  <Text style={styles.label}>اليوم</Text>
+                  <View style={styles.daysContainer}>
+                    {days.map((day) => (
+                      <TouchableOpacity
+                        key={day}
+                        style={[styles.dayButton, tempLessonDay === day && styles.dayButtonActive]}
+                        onPress={() => {
+                          setTempLessonDay(day);
+                          checkTempAvailability(day, tempLessonTime);
+                        }}
+                      >
+                        <Text style={[styles.dayText, tempLessonDay === day && styles.dayTextActive]}>
+                          {translateDay(day)}
+                        </Text>
+                      </TouchableOpacity>
+                    ))}
+                  </View>
+
+                  <AppTimePicker
+                    label="الوقت"
+                    value={tempLessonTime}
+                    onChange={(value) => {
+                      setTempLessonTime(value);
+                      checkTempAvailability(tempLessonDay, value);
+                    }}
+                  />
+
+                  <Text style={{ marginBottom: 12, color: tempAvailable ? colors.success : colors.error }}>
+                    {tempAvailable ? "الموعد متاح" : "الموعد محجوز"}
+                  </Text>
+
+                  <AppInput
+                    label="المدة بالدقائق"
+                    value={tempDuration}
+                    onChangeText={setTempDuration}
+                    keyboardType="numeric"
+                    placeholder="45"
+                  />
                 </>
-              )}
+              ) : (
+                <>
+              <View
+                style={{
+                  flexDirection: "row",
+                  gap: spacing.sm,
+                  justifyContent: "space-between",
+                }}
+              >
+                <AppInput
+                  label="المبلغ الكلي *"
+                  value={totalAmount}
+                  onChangeText={setTotalAmount}
+                  placeholder="200"
+                  keyboardType="numeric"
+                  style={{ width: "45%" }}
+                  required={true}
+                />
+
+                <AppInput
+                  label="المبلغ المتبقي *"
+                  value={remainingAmount}
+                  onChangeText={setRemainingAmount}
+                  placeholder="0"
+                  keyboardType="numeric"
+                  style={{ width: "45%" }}
+                  required={true}
+                />
+              </View>
 
               <AppInput
-                label="الاسم الأول *"
-                value={firstName}
-                onChangeText={setFirstName}
-                placeholder="مجد.."
-              />
-
-              <AppInput
-                label="الاسم الأخير *"
-                value={lastName}
-                onChangeText={setLastName}
-                placeholder="درويش.."
-              />
-
-              <AppInput
-                label="معلومات التواصل"
-                value={contactInfo}
-                onChangeText={setContactInfo}
-                placeholder="رقم الهاتف أو حساب التواصل الاجتماعي.."
-              />
-
-              <AppInput
-                label="الموقع"
-                value={location}
-                onChangeText={setLocation}
-                placeholder="سلمية.."
-              />
-
-              <AppInput
-                label="الجنسية"
-                value={nationality}
-                onChangeText={setNationality}
-                placeholder="سوري.."
-              />
-
-              <AppInput
-                label="المبلغ الكلي *"
-                value={totalAmount}
-                onChangeText={setTotalAmount}
-                placeholder="200"
-                keyboardType="numeric"
-              />
-
-              <AppInput
-                label="ملاحظات"
-                value={notes}
-                onChangeText={setNotes}
-                placeholder="أضف ملاحظاتك حول الطالب.."
-              />
-
-              <AppInput
-                label="إجمالي الدروس"
+                label="عدد الدروس (4, 8, 12, 16...) *"
                 value={totalLessons}
-                onChangeText={setTotalLessons}
+                onChangeText={handleTotalLessonsChange}
                 keyboardType="numeric"
-                placeholder="6"
+                placeholder="8"
+                required={true}
               />
 
-              <AppInput
-                label="عدد الدروس أسبوعياً"
-                value={lessonsPerWeek}
-                onChangeText={handleWeeklyLessonsChange}
-                keyboardType="numeric"
-                placeholder="2"
-              />
+              {totalLessonsWarning && (
+                <Text style={{ color: colors.error, marginBottom: 12 }}>
+                  عدد الدروس يجب أن يكون من مضاعفات 4 (4, 8, 12, 16...)
+                </Text>
+              )}
 
               {lessonSchedules.map((lesson, index) => (
                 <View key={index} style={styles.lessonCard}>
@@ -463,6 +543,8 @@ export default function AddStudentModal({
                   يوجد موعد درس مكرر في الجدول
                 </Text>
               )}
+              </>
+            )}
 
               <View style={styles.buttons}>
                 <TouchableOpacity style={styles.cancelButton} onPress={onClose}>
@@ -473,7 +555,7 @@ export default function AddStudentModal({
                   <AppButton
                     title={loading ? "جاري الحفظ..." : "حفظ"}
                     onPress={handleSubmit}
-                    disabled={hasConflict}
+                    disabled={!name.trim() || (isTemporary ? false : (!totalAmount.trim() || !remainingAmount.trim() || !totalLessons.trim())) || hasConflict}
                   />
                 </View>
               </View>
@@ -498,7 +580,13 @@ const styles = StyleSheet.create({
     backgroundColor: colors.white,
     borderRadius: radius.xl,
     padding: spacing.lg,
-    maxHeight: "90%",
+    // maxHeight: "90%",
+    marginTop: 20,
+  },
+  inputContainer: {
+    display: "flex",
+    flexDirection: "column",
+    gap: spacing.sm,
   },
 
   title: {
@@ -620,5 +708,36 @@ const styles = StyleSheet.create({
   },
   dateText: {
     color: colors.textPrimary,
+  },
+  sectionTitle: {
+    fontSize: typography.fontSize.lg,
+    fontWeight: typography.fontWeight.bold,
+    color: colors.textPrimary,
+    marginBottom: spacing.md,
+  },
+  tempToggle: {
+    flexDirection: "row",
+    marginBottom: spacing.md,
+    borderRadius: radius.md,
+    borderWidth: 1,
+    borderColor: colors.border,
+    overflow: "hidden",
+  },
+  tempToggleButton: {
+    flex: 1,
+    paddingVertical: spacing.xs,
+    alignItems: "center",
+    backgroundColor: colors.white,
+  },
+  tempToggleActive: {
+    backgroundColor: colors.primary,
+  },
+  tempToggleText: {
+    color: colors.textPrimary,
+    fontWeight: typography.fontWeight.medium,
+  },
+  tempToggleTextActive: {
+    color: colors.white,
+    fontWeight: typography.fontWeight.semiBold,
   },
 });

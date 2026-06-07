@@ -7,15 +7,9 @@ export interface LessonScheduleDto {
 }
 
 export interface CreateStudentDto {
-  first_name: string;
-
-  last_name: string;
-
-  contact_info?: string;
+  name: string;
 
   location?: string;
-
-  nationality?: string;
 
   total_amount: number;
 
@@ -23,28 +17,27 @@ export interface CreateStudentDto {
 
   remaining_lessons: number;
 
-  lessons_per_week?: number;
+  remaining_amount?: number;
+
   start_date?: string;
+
+  notes?: string;
+
+  is_temporary?: number;
 
   lesson_schedules: LessonScheduleDto[];
 }
 
 export interface UpdateStudentDto {
-  first_name?: string;
-
-  last_name?: string;
-
-  contact_info?: string;
+  name?: string;
 
   location?: string;
-
-  nationality?: string;
 
   total_amount?: number;
 
   total_lessons?: number;
 
   remaining_lessons?: number;
-  lessons_per_week?: number;
   start_date?: string;
+  notes?: string;
 }

@@ -33,12 +33,15 @@ interface Props {
   onClose: () => void;
 
   onCreated: () => void;
+
+  studentId?: number;
 }
 
 export default function AddPaymentModal({
   visible,
   onClose,
   onCreated,
+  studentId,
 }: Props) {
   const [students, setStudents] = useState<any[]>([]);
 
@@ -57,6 +60,12 @@ export default function AddPaymentModal({
   const [loading, setLoading] = useState(false);
 
   useEffect(() => {
+    if (studentId) {
+      setSelectedStudent(students.find((s) => s.id === studentId) || null);
+    }
+  }, [studentId, students]);
+
+  useEffect(() => {
     loadStudents();
   }, []);
 
@@ -65,6 +74,11 @@ export default function AddPaymentModal({
       const data = await getStudents();
 
       setStudents(data || []);
+
+      if (studentId) {
+        const match = (data || []).find((s: any) => s.id === studentId);
+        if (match) setSelectedStudent(match);
+      }
     } catch (err) {
       console.log(err);
     }
@@ -170,34 +184,38 @@ export default function AddPaymentModal({
             >
               <Text style={styles.title}>إضافة دفعة</Text>
 
-              <AppInput
-                label="بحث عن الطالب"
-                value={search}
-                onChangeText={setSearch}
-                placeholder="اسم الطالب"
-              />
+              {!studentId && (
+                <>
+                  <AppInput
+                    label="بحث عن الطالب"
+                    value={search}
+                    onChangeText={setSearch}
+                    placeholder="اسم الطالب"
+                  />
 
-              <View style={styles.studentsContainer}>
-                {filteredStudents.map((student) => {
-                  const isSelected = selectedStudent?.id === student.id;
+                  <View style={styles.studentsContainer}>
+                    {filteredStudents.map((student) => {
+                      const isSelected = selectedStudent?.id === student.id;
 
-                  return (
-                    <TouchableOpacity
-                      key={student.id}
-                      style={[
-                        styles.studentItem,
+                      return (
+                        <TouchableOpacity
+                          key={student.id}
+                          style={[
+                            styles.studentItem,
 
-                        isSelected && styles.selectedStudent,
-                      ]}
-                      onPress={() => setSelectedStudent(student)}
-                    >
-                      <Text style={styles.studentName}>
-                        #{student.id} - {student.first_name} {student.last_name}
-                      </Text>
-                    </TouchableOpacity>
-                  );
-                })}
-              </View>
+                            isSelected && styles.selectedStudent,
+                          ]}
+                          onPress={() => setSelectedStudent(student)}
+                        >
+                          <Text style={styles.studentName}>
+                            #{student.id} - {student.first_name} {student.last_name}
+                          </Text>
+                        </TouchableOpacity>
+                      );
+                    })}
+                  </View>
+                </>
+              )}
 
               {selectedStudent && (
                 <View style={styles.studentSummary}>
@@ -222,11 +240,7 @@ export default function AddPaymentModal({
                 placeholder={isFullyPaid ? "الدفع مكتمل" : "100"}
                 keyboardType="numeric"
                 editable={!isFullyPaid}
-                style={
-                  isFullyPaid
-                    ? { backgroundColor: colors.offWhite }
-                    : { backgroundColor: colors.white }
-                }
+                required={true}
               />
 
               {exceedsRemaining && (
@@ -308,8 +322,7 @@ const styles = StyleSheet.create({
     borderRadius: radius.xl,
 
     padding: spacing.xl,
-
-    maxHeight: "90%",
+    marginTop: 20,
   },
 
   studentsContainer: {

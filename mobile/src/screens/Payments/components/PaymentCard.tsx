@@ -36,8 +36,7 @@ export default function PaymentCard({
     >
       <Text style={styles.student}>
         #{payment.student_id} -{' '}
-        {payment.first_name}{' '}
-        {payment.last_name}
+        {payment.name}{' '}
       </Text>
 
       <View style={styles.row}>

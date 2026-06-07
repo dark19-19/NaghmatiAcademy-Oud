@@ -13,20 +13,24 @@ interface Props {
   title: string;
   onPress: () => void;
   disabled?: boolean;
+  buttonStyle: any;
+  textStyle: any;
 }
 
 export default function AppButton({
   title,
   onPress,
   disabled = false,
+  buttonStyle = "",
+  textStyle = ""
 }: Props) {
   return (
     <TouchableOpacity
-      style={[styles.button, disabled && styles.disabled]}
+      style={[styles.button, disabled && styles.disabled, buttonStyle]}
       onPress={onPress}
       disabled={disabled}
     >
-      <Text style={styles.text}>
+      <Text style={[styles.text, textStyle]}>
         {title}
       </Text>
     </TouchableOpacity>
@@ -43,7 +47,7 @@ const styles = StyleSheet.create({
 
   text: {
     color: colors.white,
-    fontSize: typography.fontSize.md,
+    fontSize: typography.fontSize.lg,
     fontWeight: typography.fontWeight.semiBold,
   },
   disabled: {

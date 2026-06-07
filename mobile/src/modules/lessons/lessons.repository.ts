@@ -1,8 +1,6 @@
 import { dbAll, dbGet, dbRun } from "../../database/helpers";
 import { CreateLessonDto, UpdateLessonDto } from "./lessons.types";
 
-import { getCurrentDay } from "../../utils/getCurrentDay";
-
 export const LessonsRepository = {
   async create(data: CreateLessonDto) {
     await dbRun(
@@ -24,17 +22,6 @@ export const LessonsRepository = {
         data.notes || null,
       ],
     );
-
-    const student = await dbGet<any>("SELECT * FROM students WHERE id = ?", [
-      data.student_id,
-    ]);
-    const newTotalLessons = (student?.total_lessons || 0) + 1;
-    const newWeeklyLessons = (student?.lessons_per_week || 0) + 1;
-    const newRemainingLessons = (student?.remaining_lessons || 0) + 1;
-
-    await dbRun("UPDATE students SET total_lessons = ? WHERE id = ?", [newTotalLessons, data.student_id]);
-    await dbRun("UPDATE students SET lessons_per_week = ? WHERE id = ?", [newWeeklyLessons, data.student_id]);
-    await dbRun("UPDATE students SET remaining_lessons = ? WHERE id = ?", [newRemainingLessons, data.student_id]);
   },
 
   async findAll() {
@@ -42,25 +29,13 @@ export const LessonsRepository = {
       `
     SELECT
       lessons.*,
-
-      students.first_name,
-      students.last_name,
+      students.name,
       students.remaining_lessons,
-
-     EXISTS (
-  SELECT 1
-
-  FROM lesson_attendance la
-
-  WHERE la.lesson_id = lessons.id
-
-  AND datetime(
-    la.completed_at
-  ) >= datetime(
-    'now',
-    '-6 days'
-  )
-    ) AS attended_this_week
+      students.location,
+      students.total_lessons,
+      students.attended_count,
+      students.remaining_amount,
+      students.is_temporary
 
     FROM lessons
 
@@ -78,9 +53,9 @@ export const LessonsRepository = {
     SELECT
       lessons.*,
 
-      students.first_name,
-      students.last_name,
-      students.remaining_lessons
+      students.name,
+      students.remaining_lessons,
+      student.remaining_amount,
 
     FROM lessons
 
@@ -126,47 +101,17 @@ export const LessonsRepository = {
     );
   },
 
-  async findScheduled() {
-    return dbAll(`SELECT * FROM lessons WHERE status = 'scheduled'`);
-  },
-
   async getTodayLessons(currentDay: string) {
-    const lessons = await dbAll<any>(
+    return dbAll<any>(
       `
-    SELECT
-      l.*,
-
-      s.first_name,
-      s.last_name,
-
-     EXISTS (
-  SELECT 1
-
-  FROM lesson_attendance la
-
-  WHERE la.lesson_id = l.id
-
-  AND datetime(
-    la.completed_at
-  ) >= datetime(
-    'now',
-    '-6 days'
-  )
-)
-AS attended_this_week
-
+    SELECT l.*, s.name
     FROM lessons l
-
-    INNER JOIN students s
-      ON s.id = l.student_id
-
+    INNER JOIN students s ON s.id = l.student_id
     WHERE LOWER(l.lesson_day) = LOWER(?)
-
     ORDER BY l.lesson_time ASC
     `,
       [currentDay],
     );
-    return lessons;
   },
   async checkLessonAvailability(
     lessonDay: string,

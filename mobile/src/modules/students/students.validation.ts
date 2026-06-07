@@ -9,25 +9,21 @@ export const lessonScheduleSchema = z.object({
 
 export const createStudentSchema = z
   .object({
-    first_name: z.string().min(1, "First name is required"),
-
-    last_name: z.string().min(1, "Last name is required"),
-
-    contact_info: z.string().optional(),
+    name: z.string().min(1, "Name is required"),
 
     location: z.string().optional(),
 
-    nationality: z.string().optional(),
+    total_amount: z.number().nonnegative("Total amount must be non-negative"),
 
-    total_amount: z.number().positive("Total amount must be positive"),
-
+    
     start_date: z.string().optional(),
-
-    lessons_per_week: z.number().optional(),
-
+    
     total_lessons: z.number().positive(),
+    
+    remaining_lessons: z.number().nonnegative(),
+    remaining_amount: z.number().nonnegative("Remaining amount must be non-negative").optional(),
 
-    remaining_lessons: z.number().positive(),
+    is_temporary: z.number().optional(),
 
     lesson_schedules: z.array(lessonScheduleSchema),
 

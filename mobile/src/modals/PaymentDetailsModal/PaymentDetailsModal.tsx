@@ -87,7 +87,7 @@ export default function PaymentDetailsModal({
             <Text style={styles.label}>الطالب</Text>
 
             <Text style={styles.value}>
-              #{payment.student_id} - {payment.first_name} {payment.last_name}
+              #{payment.student_id} - {payment.name}
             </Text>
           </View>
 
@@ -158,6 +158,7 @@ const styles = StyleSheet.create({
 
   section: {
     marginBottom: spacing.lg,
+
   },
 
   label: {
@@ -165,13 +166,15 @@ const styles = StyleSheet.create({
     color: colors.textSecondary,
 
     marginBottom: spacing.xs,
+    fontSize: typography.fontSize.lg,
+    fontWeight: typography.fontWeight.semiBold,
   },
 
   value: {
 
     color: colors.textPrimary,
 
-    fontSize: typography.fontSize.md,
+    fontSize: typography.fontSize.lg,
 
     fontWeight: typography.fontWeight.medium,
   },

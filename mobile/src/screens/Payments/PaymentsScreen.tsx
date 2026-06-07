@@ -28,14 +28,16 @@ import AppHeader from "../../components/AppHeader/AppHeader";
 import ScreenContainer from "../../components/ScreenContainer/ScreenContainer";
 import AppButton from "../../components/AppButton/AppButton";
 
-export default function PaymentsScreen() {
+interface Props {
+  onClose?: () => void;
+}
+
+export default function PaymentsScreen({ onClose }: Props) {
   const [payments, setPayments] = useState<any[]>([]);
 
   const [loading, setLoading] = useState(false);
 
   const [refreshing, setRefreshing] = useState(false);
-
-  const [addVisible, setAddVisible] = useState(false);
 
   const [detailsVisible, setDetailsVisible] = useState(false);
 
@@ -74,10 +76,10 @@ export default function PaymentsScreen() {
   return (
     <ScreenContainer>
       <SafeAreaView style={styles.container} edges={["top"]}>
-        <AppHeader />
-        <View style={styles.heading}>
-          <Text style={styles.title}>المدفوعات</Text>
-          <AppButton title="إضافة" onPress={() => setAddVisible(true)} />
+        <View style={styles.header}>
+          <AppButton title="عودة" onPress={() => onClose?.()} />
+          <Text style={styles.title}>سجل المدفوعات</Text>
+          <View style={{ width: 50 }} />
         </View>
 
         <FlatList
@@ -106,12 +108,6 @@ export default function PaymentsScreen() {
           ListEmptyComponent={<Text style={styles.empty}>لا توجد مدفوعات</Text>}
         />
 
-        <AddPaymentModal
-          visible={addVisible}
-          onClose={() => setAddVisible(false)}
-          onCreated={loadPayments}
-        />
-
         <PaymentDetailsModal
           visible={detailsVisible}
           payment={selectedPayment}
@@ -132,19 +128,23 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     padding: spacing.md,
-    paddingBottom: 70,
+    paddingBottom: 20,
   },
-  heading: {
-    display: "flex",
+  header: {
     flexDirection: "row",
-    justifyContent: "space-between",
     alignItems: "center",
+    justifyContent: "space-between",
+    marginBottom: spacing.md,
+  },
+  backButton: {
+    color: colors.primary,
+    fontWeight: typography.fontWeight.bold,
+    fontSize: typography.fontSize.md,
   },
   title: {
     fontSize: typography.fontSize.xl,
     fontWeight: typography.fontWeight.bold,
     color: colors.textPrimary,
-    marginBottom: spacing.lg,
   },
   empty: {
     textAlign: "center",
